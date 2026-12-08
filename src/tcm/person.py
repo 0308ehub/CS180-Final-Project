@@ -12,6 +12,36 @@ from scipy.ndimage import label
 LOG = logging.getLogger(__name__)
 _SEGMENTERS: dict[str, object] = {}
 _DETECTORS: dict[str, object] = {}
+_HANDS: dict[str, object] = {}
+HAND_POINTS = [0, 5, 9, 13, 17]  # wrist and knuckles: always on the hand, unlike bent fingertips
+
+
+def _hand_landmarker(cfg: dict):
+    from mediapipe.tasks import python
+    from mediapipe.tasks.python import vision
+
+    hand_cfg = cfg["person"]["hands"]
+    path = Path(hand_cfg["model"])
+    if not path.exists():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        response = requests.get(hand_cfg["model_url"], timeout=120)
+        response.raise_for_status()
+        path.write_bytes(response.content)
+    if str(path) not in _HANDS:
+        options = vision.HandLandmarkerOptions(base_options=python.BaseOptions(model_asset_path=str(path)),
+                                               num_hands=2, min_hand_detection_confidence=hand_cfg["min_confidence"])
+        _HANDS[str(path)] = vision.HandLandmarker.create_from_options(options)
+    return _HANDS[str(path)]
+
+
+def detect_hands(rgb: np.ndarray, cfg: dict) -> list[np.ndarray]:
+    """Pixel landmarks (21 x 2) for each hand MediaPipe finds."""
+    import mediapipe as mp
+
+    contiguous = np.ascontiguousarray(rgb[..., :3].astype(np.uint8))
+    result = _hand_landmarker(cfg).detect(mp.Image(image_format=mp.ImageFormat.SRGB, data=contiguous))
+    height, width = rgb.shape[:2]
+    return [np.array([[point.x * width, point.y * height] for point in hand]) for hand in result.hand_landmarks]
 
 
 def _download_model(cfg: dict) -> Path:
@@ -148,12 +178,91 @@ def _sam_box_mask(rgb: np.ndarray, box: list[float], cfg: dict) -> np.ndarray:
     return _clean_sam_mask(mask, cfg)
 
 
+def center_box(shape: tuple[int, ...], cfg: dict) -> list[float]:
+    """Fixed guide box in the middle of the frame, as [x0, y0, x1, y1]."""
+    height, width = shape[:2]
+    box_cfg = cfg["person"]["center_box"]
+    half_w, half_h = width * box_cfg["width_frac"] / 2, height * box_cfg["height_frac"] / 2
+    return [width / 2 - half_w, height / 2 - half_h, width / 2 + half_w, height / 2 + half_h]
+
+
+def _box_edge_fraction(mask: np.ndarray) -> float:
+    """Share of the box's border pixels covered by the mask: high for background, low for hands."""
+    border = np.concatenate([mask[0], mask[-1], mask[:, 0], mask[:, -1]])
+    return float(border.mean()) if border.size else 1.0
+
+
+def _hands_mask(rgb: np.ndarray, box: list[float], cfg: dict) -> np.ndarray | None:
+    """Union of SAM masks for every hand inside the guide box, prompted with its landmarks."""
+    from tcm.sam import segment_points_candidates
+
+    x0, y0, x1, y1 = box
+    height, width = rgb.shape[:2]
+    pad = cfg["person"]["hands"]["box_pad_frac"]
+    union = np.zeros((height, width), bool)
+    for landmarks in detect_hands(rgb, cfg):
+        cx, cy = landmarks.mean(axis=0)
+        if not (x0 <= cx <= x1 and y0 <= cy <= y1):
+            continue
+        lx0, ly0 = landmarks.min(axis=0)
+        lx1, ly1 = landmarks.max(axis=0)
+        margin = pad * max(lx1 - lx0, ly1 - ly0)
+        hand_box = [max(0.0, lx0 - margin), max(0.0, ly0 - margin), min(width, lx1 + margin), min(height, ly1 + margin)]
+        points = [landmarks[index].tolist() for index in HAND_POINTS]
+        candidates = segment_points_candidates(rgb, hand_box, points, cfg)
+        scored = []
+        for mask, score in candidates:
+            on = mask.astype(bool)
+            hits = sum(on[min(height - 1, int(y)), min(width - 1, int(x))] for x, y in points)
+            scored.append((hits, score, on))
+        union |= max(scored, key=lambda item: (item[0], item[1]))[2]
+    return union if union.any() else None
+
+
+def _center_box_mask(rgb: np.ndarray, cfg: dict) -> np.ndarray:
+    """Segment the hands inside the fixed guide box.
+
+    First choice: MediaPipe hand landmarks as SAM click prompts (robust against a plain wall).
+    Fallback when no hand is detected: SAM gives several candidates for a box prompt; with an empty-looking wall behind the hands the
+    top-scoring one is sometimes the wall. Candidates covering much of the box border are background,
+    so pick the best-scoring candidate that does not; if all do, use the inverse of the least-bordered one.
+    """
+    from tcm.sam import segment_box_candidates
+
+    box_cfg = cfg["person"]["center_box"]
+    box = center_box(rgb.shape, cfg)
+    x0, y0, x1, y1 = (int(round(value)) for value in box)
+    if cfg["person"]["hands"]["enabled"]:
+        hands = _hands_mask(rgb, box, cfg)
+        if hands is not None:
+            clipped = np.zeros(rgb.shape[:2], np.uint8)
+            clipped[y0:y1, x0:x1] = hands[y0:y1, x0:x1]
+            if clipped.any():
+                return _clean_sam_mask(clipped, cfg)
+    inside = [(mask[y0:y1, x0:x1].astype(bool), score) for mask, score in segment_box_candidates(rgb, box, cfg)]
+    fill_max = box_cfg["max_fill_frac"]
+    good = [(score, mask) for mask, score in inside
+            if mask.any() and mask.mean() <= fill_max and _box_edge_fraction(mask) <= box_cfg["max_edge_frac"]]
+    if good:
+        chosen = max(good, key=lambda item: item[0])[1]
+    else:
+        least = min(inside, key=lambda item: _box_edge_fraction(item[0]))[0]
+        chosen = ~least
+        if not chosen.any() or chosen.mean() > fill_max or _box_edge_fraction(chosen) > box_cfg["max_edge_frac"]:
+            raise ValueError("Nothing found in the center box; put your hands inside it")
+    clipped = np.zeros(rgb.shape[:2], np.uint8)
+    clipped[y0:y1, x0:x1] = chosen
+    return _clean_sam_mask(clipped, cfg)
+
+
 def person_mask(rgb: np.ndarray, cfg: dict, method: str | None = None) -> tuple[np.ndarray, str]:
     if rgb is None or rgb.ndim != 3 or rgb.shape[2] < 3:
         raise ValueError("person_mask expects an RGB image array")
     selected_method = method or cfg["person"]["method"]
-    if selected_method not in {"auto", "mediapipe", "sam_box"}:
+    if selected_method not in {"auto", "mediapipe", "sam_box", "center_box"}:
         raise ValueError(f"unknown person segmentation method: {selected_method}")
+    if selected_method == "center_box":
+        return _center_box_mask(rgb[..., :3], cfg), "center_box"
     try:
         mask = _mediapipe_mask(rgb[..., :3], cfg)
     except Exception as exc:

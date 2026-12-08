@@ -71,6 +71,7 @@ app:
   top_k: 3
   random_count: 3
   pose_dir: data/study_poses
+  save_dir: saved          # Live tab Save button output (git-ignored)
   live:
     interval_s: 0.3
     time_limit_s: 900
@@ -92,6 +93,17 @@ person:
   mask_inside_box_min: 0.95
   sam_mask_score_min: 0.0
   hole_area_max: 500
+  center_box:            # center_box method: fixed guide box, fractions of the frame
+    width_frac: 0.5
+    height_frac: 0.6
+    max_fill_frac: 0.9   # a mask filling more of the box than this is treated as empty
+    max_edge_frac: 0.35  # a mask covering more of the box border than this is background
+  hands:                 # center_box: find hands with MediaPipe, use landmarks as SAM click prompts
+    enabled: true
+    model: data/models/hand_landmarker.task
+    model_url: https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/latest/hand_landmarker.task
+    min_confidence: 0.3
+    box_pad_frac: 0.15
 render:
   outline_color: [255, 80, 30]
   fill_alpha: 0.28
