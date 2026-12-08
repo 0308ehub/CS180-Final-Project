@@ -1,0 +1,5 @@
+2026-11-16 17:27:51,915 INFO download: MD stream: 7131425 total, 1624046 animal frames
+2026-11-16 17:29:10,031 INFO download: Serengeti metadata join rate 1.000 (1624046/1624046)
+real 116.24
+user 86.46
+sys 21.07

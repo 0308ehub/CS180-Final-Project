@@ -1,0 +1,66 @@
+[
+  {
+    "stage": "total_md_images",
+    "count": 7131425
+  },
+  {
+    "stage": "animal_detection",
+    "count": 1624046
+  },
+  {
+    "stage": "single_allowed_box",
+    "count": 786437
+  },
+  {
+    "stage": "minimum_box_height",
+    "count": 519311
+  },
+  {
+    "stage": "away_from_edges",
+    "count": 113652
+  },
+  {
+    "stage": "one_frame_per_sequence",
+    "count": 63239
+  },
+  {
+    "stage": "per_species_cap",
+    "count": 35951
+  },
+  {
+    "stage": "selected",
+    "count": 30000
+  },
+  {
+    "stage": "quality_largest_cc",
+    "count": 29429
+  },
+  {
+    "stage": "quality_fill",
+    "count": 26546
+  },
+  {
+    "stage": "quality_sam_score",
+    "count": 25509
+  },
+  {
+    "stage": "quality_solidity",
+    "count": 25254
+  },
+  {
+    "stage": "quality_flat_bottom",
+    "count": 24910
+  },
+  {
+    "stage": "quality_straight_edge",
+    "count": 24319
+  },
+  {
+    "stage": "quality_classifier",
+    "count": 20583
+  },
+  {
+    "stage": "final_outlines",
+    "count": 20583
+  }
+]

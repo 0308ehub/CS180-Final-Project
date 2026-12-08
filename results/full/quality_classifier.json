@@ -1,0 +1,28 @@
+{
+  "n_labels": 509,
+  "n_labels_skipped_missing_features": 0,
+  "class_balance": {
+    "bad": 126,
+    "clean": 383
+  },
+  "cv_accuracy_mean": 0.8388662395651328,
+  "cv_accuracy_std": 0.02393269843275987,
+  "per_class": {
+    "bad": {
+      "precision": 0.680327868852459,
+      "recall": 0.6587301587301587
+    },
+    "clean": {
+      "precision": 0.8888888888888888,
+      "recall": 0.8981723237597912
+    }
+  },
+  "majority_baseline_accuracy": 0.7524557956777996,
+  "per_dataset_cv_accuracy": {
+    "ena24": 0.8366666666666667,
+    "serengeti": 0.8421052631578947
+  },
+  "feature_set": "dino+shape",
+  "threshold": 0.5,
+  "cv_folds": 5
+}

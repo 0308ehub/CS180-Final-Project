@@ -1,0 +1,30 @@
+== 01_download.py ena24
+2026-11-16 17:30:40,249 INFO download: wrote 8789 ENA24 frames
+== 01_download.py ena24 took 4s
+== 02_filter_boxes.py --dataset ena24
+2026-11-16 17:30:41,331 INFO stage_a: Stage A selected 2395 frames
+== 02_filter_boxes.py --dataset ena24 took 1s
+== 03_segment.py --dataset ena24
+W1116 17:30:43.677000 20870 torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+2026-11-16 17:30:44,190 INFO segment: loading SAM model facebook/sam2.1-hiera-small on mps
+2026-11-16 17:30:44,354 INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/facebook/sam2.1-hiera-small/revision/main "HTTP/1.1 200 OK"
+[transformers] You are using a model of type `sam2_video` to instantiate a model of type `sam2`. This may be expected if you are loading a checkpoint that shares a subset of the architecture (e.g., loading a `sam2_video` checkpoint into `Sam2Model`), but is otherwise not supported and can yield errors. Please verify that the checkpoint is compatible with the model you are instantiating.
+2026-11-16 17:30:44,749 INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/facebook/sam2.1-hiera-small/revision/main "HTTP/1.1 200 OK"
+2026-11-16 17:30:44,844 INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/facebook/sam2.1-hiera-small/tree/main/additional_chat_templates?recursive=false&expand=false "HTTP/1.1 404 Not Found"
+2026-11-16 17:45:08,326 INFO segment: segmented 2395/2395, failures=0, 2.775 img/s, 863.2s
+== 03_segment.py --dataset ena24 took 868s
+== 04_quality.py --dataset ena24
+W1116 17:46:17.769000 26391 torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+2026-11-16 17:46:18,261 INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/facebook/dinov2-small "HTTP/1.1 200 OK"
+2026-11-16 17:46:18,418 INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/facebook/dinov2-small "HTTP/1.1 200 OK"
+2026-11-16 17:47:12,452 INFO quality: learned filter skipped: labels file missing
+2026-11-16 17:47:12,468 INFO quality: quality kept 1654/2395
+== 04_quality.py --dataset ena24 took 124s
+== 05_normalize_describe.py --dataset ena24
+W1116 17:47:21.202000 27362 torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+2026-11-16 17:47:22,067 INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/facebook/dinov2-small "HTTP/1.1 200 OK"
+2026-11-16 17:47:22,246 INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/facebook/dinov2-small "HTTP/1.1 200 OK"
+2026-11-16 17:47:40,059 INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/facebook/dinov2-small "HTTP/1.1 200 OK"
+2026-11-16 17:47:40,237 INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/facebook/dinov2-small "HTTP/1.1 200 OK"
+2026-11-16 17:47:56,130 INFO normalize: wrote 1654 normalized outlines
+== 05_normalize_describe.py --dataset ena24 took 44s

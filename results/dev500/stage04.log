@@ -1,0 +1,20 @@
+W1116 17:25:22.270000 19138 torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+2026-11-16 17:25:22,438 INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/facebook/dinov2-small "HTTP/1.1 200 OK"
+2026-11-16 17:25:22,522 INFO httpx2: HTTP Request: HEAD https://huggingface.co/facebook/dinov2-small/resolve/ed25f3a31f01632728cabb09d1542f84ab7b0056/processor_config.json "HTTP/1.1 404 Not Found"
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+2026-11-16 17:25:22,523 WARNING huggingface_hub.utils._http: Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+2026-11-16 17:25:22,613 INFO httpx2: HTTP Request: HEAD https://huggingface.co/facebook/dinov2-small/resolve/ed25f3a31f01632728cabb09d1542f84ab7b0056/preprocessor_config.json "HTTP/1.1 307 Temporary Redirect"
+2026-11-16 17:25:22,632 INFO httpx2: HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/facebook/dinov2-small/ed25f3a31f01632728cabb09d1542f84ab7b0056/preprocessor_config.json?%2Ffacebook%2Fdinov2-small%2Fresolve%2Fed25f3a31f01632728cabb09d1542f84ab7b0056%2Fpreprocessor_config.json=&etag=%22ff5b47c2edcd1d3556d63c01a65d93b58b9efce1%22 "HTTP/1.1 200 OK"
+2026-11-16 17:25:22,652 INFO httpx2: HTTP Request: GET https://huggingface.co/api/resolve-cache/models/facebook/dinov2-small/ed25f3a31f01632728cabb09d1542f84ab7b0056/preprocessor_config.json?%2Ffacebook%2Fdinov2-small%2Fresolve%2Fed25f3a31f01632728cabb09d1542f84ab7b0056%2Fpreprocessor_config.json=&etag=%22ff5b47c2edcd1d3556d63c01a65d93b58b9efce1%22 "HTTP/1.1 200 OK"
+2026-11-16 17:25:22,854 INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/facebook/dinov2-small "HTTP/1.1 200 OK"
+2026-11-16 17:25:23,002 INFO httpx2: HTTP Request: HEAD https://huggingface.co/facebook/dinov2-small/resolve/ed25f3a31f01632728cabb09d1542f84ab7b0056/config.json "HTTP/1.1 307 Temporary Redirect"
+2026-11-16 17:25:23,151 INFO httpx2: HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/facebook/dinov2-small/ed25f3a31f01632728cabb09d1542f84ab7b0056/config.json?%2Ffacebook%2Fdinov2-small%2Fresolve%2Fed25f3a31f01632728cabb09d1542f84ab7b0056%2Fconfig.json=&etag=%225664b325e6258d3960fad8c4c1cff958f3cc2272%22 "HTTP/1.1 200 OK"
+2026-11-16 17:25:23,302 INFO httpx2: HTTP Request: GET https://huggingface.co/api/resolve-cache/models/facebook/dinov2-small/ed25f3a31f01632728cabb09d1542f84ab7b0056/config.json?%2Ffacebook%2Fdinov2-small%2Fresolve%2Fed25f3a31f01632728cabb09d1542f84ab7b0056%2Fconfig.json=&etag=%225664b325e6258d3960fad8c4c1cff958f3cc2272%22 "HTTP/1.1 200 OK"
+2026-11-16 17:25:23,505 INFO httpx2: HTTP Request: HEAD https://huggingface.co/facebook/dinov2-small/resolve/ed25f3a31f01632728cabb09d1542f84ab7b0056/model.safetensors "HTTP/1.1 302 Found"
+2026-11-16 17:25:23,617 INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/facebook/dinov2-small/xet-read-token/ed25f3a31f01632728cabb09d1542f84ab7b0056 "HTTP/1.1 200 OK"
+Loading weights:   0%|          | 0/223 [00:00<?, ?it/s]Loading weights: 100%|██████████| 223/223 [00:00<00:00, 19469.00it/s]
+2026-11-16 17:25:42,703 INFO quality: learned filter skipped: labels file missing
+2026-11-16 17:25:42,706 INFO quality: quality kept 89/131
+real 48.72
+user 7.28
+sys 1.29

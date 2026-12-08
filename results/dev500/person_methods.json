@@ -1,0 +1,14 @@
+{
+  "chair_pose": "mediapipe",
+  "cobra": "sam_box",
+  "cow_pose": "sam_box",
+  "downward_dog": "sam_box",
+  "downward_dog2": "mediapipe",
+  "forward_fold_squat": "mediapipe",
+  "plank": "mediapipe",
+  "svanasana": "sam_box",
+  "tree_pose": "mediapipe",
+  "triangle": "mediapipe",
+  "warrior3": "sam_box",
+  "warrior_bound": "sam_box"
+}

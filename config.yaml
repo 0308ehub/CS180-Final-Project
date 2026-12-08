@@ -1,0 +1,124 @@
+seed: 0
+paths:
+  data: data
+  results: results
+  labels: labels/quality_labels.csv
+datasets:
+  ena24:
+    hf_repo: davanstrien/ena24-detection
+    hf_pattern: data/train-{index:05d}-of-00010.parquet
+    categories: [Bird, Eastern Gray Squirrel, Eastern Chipmunk, Woodchuck, Wild Turkey, White_Tailed_Deer, Virginia Opossum, Eastern Cottontail, Human, Vehicle, Striped Skunk, Red Fox, Eastern Fox Squirrel, Northern Raccoon, Grey Fox, Horse, Dog, American Crow, Chicken, Domestic Cat, Coyote, Bobcat, American Black Bear]
+    excluded_species: [Human, Vehicle]
+  serengeti:
+    md_url: https://lila.science/public/lila-md-results/snapshot-serengeti-2025-03-22-v1000.0.0-redwood_detections.threshold.json.zip
+    season_url: https://lilawildlife.blob.core.windows.net/lila-wildlife/snapshotserengeti-v-2-0/SnapshotSerengetiS{season:02d}.json.zip
+    image_url: https://storage.googleapis.com/public-datasets-lila/snapshotserengeti-unzipped/{file}
+    excluded_species: [human, empty]
+stage_a:
+  min_box_height_frac: 0.25
+  edge_margin_px: 5
+  md_conf: 0.8
+  serengeti:
+    n_sample: 30000
+    max_per_species: 2500
+    one_frame_per_sequence: true
+    save_max_side: 1280
+    download_workers: 32
+    download_retries: 3
+    jpeg_quality: 90
+ir:
+  channel_difference_threshold: 3.0
+  thumbnail_size: 128
+sam:
+  models:
+    cuda: facebook/sam2.1-hiera-base-plus
+    mps: facebook/sam2.1-hiera-small
+    cpu: facebook/sam-vit-base
+  fallback_id: facebook/sam-vit-base
+  batch_size: 1
+  crop_margin_frac: 0.10
+  cpu_image_cap: 500
+  checkpoint_every: 10
+  multimask_output: true
+quality:
+  largest_cc_frac: 0.90
+  fill_min: 0.20
+  fill_max: 0.60
+  sam_score_min: 0.90
+  solidity_min: 0.40    # spec start 0.60; lowered after 509 labels (0.40-0.45: 7 of 8 clean)
+  flat_bottom_rows_frac: 0.10
+  flat_bottom_coverage: 0.80
+  straight_edge_band_px: 2
+  straight_edge_max: 0.50
+  classifier_prob_threshold: 0.5
+  min_labels_to_train: 50
+  cv_folds: 5
+  classifier_max_iter: 1000
+  classifier_features: dino+shape
+normalization:
+  size: 128
+  crop_pad: 2
+  binary_threshold: 0.5
+descriptors:
+  dino_model: facebook/dinov2-small
+  input_size: 224
+  hu_epsilon: 1.0e-12
+  dino_batch_size: 16
+app:
+  run: full
+  datasets: [ena24, serengeti]
+  default_descriptor: dino   # best top-1 in results/full/self_retrieval.json
+  top_k: 3
+  random_count: 3
+  pose_dir: data/study_poses
+  live:
+    interval_s: 0.3
+    time_limit_s: 900
+    max_side: 640
+    render_max_side: 640
+    person_method: auto
+    hold_on_no_person: true
+    min_score_gain: 0.02
+person:
+  method: auto
+  mediapipe_model: data/models/selfie_segmenter.tflite
+  mediapipe_model_url: https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite
+  threshold: 0.5
+  area_frac_min: 0.03
+  area_frac_max: 0.85
+  largest_cc_frac_min: 0.95
+  detector_score_min: 0.70
+  detector_box_iou_min: 0.75
+  mask_inside_box_min: 0.95
+  sam_mask_score_min: 0.0
+  hole_area_max: 500
+render:
+  outline_color: [255, 80, 30]
+  fill_alpha: 0.28
+  contour_width: 3
+  photo_cache_size: 32
+labels:
+  quality_path: labels/quality_labels.csv
+  audit_path: labels/outline_audit.csv
+  quality_target: 300
+  audit_target: 200
+  quality_pass_fraction: 0.75
+evaluation:
+  self_retrieval_samples: 200
+  shift_px: 8
+  scale_min: 0.9
+  scale_max: 1.1
+  rotation_deg: 10.0
+  morphology_kernel_max: 3
+  outline_quality_target: 0.90
+  user_study_target: 0.75
+  user_study_descriptors: [iou, dino]
+  failure_count: 12
+contact_sheet:
+  max_items: 100
+  columns: 10
+  cell_size: 150
+  font_size: 12
+logging:
+  level: INFO
+  format: '%(asctime)s %(levelname)s %(name)s: %(message)s'

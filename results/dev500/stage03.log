@@ -1,0 +1,11 @@
+W1116 17:24:18.802000 18971 torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+2026-11-16 17:24:19,113 INFO segment: loading SAM model facebook/sam2.1-hiera-small on mps
+2026-11-16 17:24:19,421 INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/facebook/sam2.1-hiera-small/revision/main "HTTP/1.1 200 OK"
+[transformers] You are using a model of type `sam2_video` to instantiate a model of type `sam2`. This may be expected if you are loading a checkpoint that shares a subset of the architecture (e.g., loading a `sam2_video` checkpoint into `Sam2Model`), but is otherwise not supported and can yield errors. Please verify that the checkpoint is compatible with the model you are instantiating.
+Loading weights:   0%|          | 0/357 [00:00<?, ?it/s]Loading weights: 100%|██████████| 357/357 [00:00<00:00, 21603.59it/s]
+2026-11-16 17:24:19,841 INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/facebook/sam2.1-hiera-small/revision/main "HTTP/1.1 200 OK"
+2026-11-16 17:24:19,956 INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/facebook/sam2.1-hiera-small/tree/main/additional_chat_templates?recursive=false&expand=false "HTTP/1.1 404 Not Found"
+2026-11-16 17:24:48,918 INFO segment: segmented 131/131, failures=0, 4.491 img/s, 28.9s
+real 31.79
+user 8.42
+sys 1.59

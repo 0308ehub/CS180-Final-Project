@@ -1,0 +1,22 @@
+[
+  {
+    "stage": "total_frames",
+    "count": 500
+  },
+  {
+    "stage": "single_allowed_box",
+    "count": 434
+  },
+  {
+    "stage": "minimum_box_height",
+    "count": 186
+  },
+  {
+    "stage": "away_from_edges",
+    "count": 131
+  },
+  {
+    "stage": "selected",
+    "count": 131
+  }
+]

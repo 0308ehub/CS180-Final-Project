@@ -1,0 +1,11 @@
+W1116 17:25:49.142000 19347 torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+2026-11-16 17:25:49,598 INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/facebook/dinov2-small "HTTP/1.1 200 OK"
+2026-11-16 17:25:49,718 INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/facebook/dinov2-small "HTTP/1.1 200 OK"
+Loading weights:   0%|          | 0/223 [00:00<?, ?it/s]Loading weights: 100%|██████████| 223/223 [00:00<00:00, 21690.82it/s]
+2026-11-16 17:25:50,665 INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/facebook/dinov2-small "HTTP/1.1 200 OK"
+2026-11-16 17:25:50,802 INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/facebook/dinov2-small "HTTP/1.1 200 OK"
+Loading weights:   0%|          | 0/223 [00:00<?, ?it/s]Loading weights: 100%|██████████| 223/223 [00:00<00:00, 12025.94it/s]
+2026-11-16 17:25:51,544 INFO normalize: wrote 89 normalized outlines
+real 4.58
+user 2.57
+sys 0.49

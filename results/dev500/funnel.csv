@@ -1,0 +1,13 @@
+dataset,stage,count
+ena24,total_frames,500
+ena24,single_allowed_box,434
+ena24,minimum_box_height,186
+ena24,away_from_edges,131
+ena24,selected,131
+ena24,quality_largest_cc,127
+ena24,quality_fill,117
+ena24,quality_sam_score,111
+ena24,quality_solidity,102
+ena24,quality_flat_bottom,89
+ena24,quality_classifier,89
+ena24,final_outlines,89

@@ -1,0 +1,54 @@
+[
+  {
+    "stage": "total_frames",
+    "count": 8789
+  },
+  {
+    "stage": "single_allowed_box",
+    "count": 7897
+  },
+  {
+    "stage": "minimum_box_height",
+    "count": 3393
+  },
+  {
+    "stage": "away_from_edges",
+    "count": 2395
+  },
+  {
+    "stage": "selected",
+    "count": 2395
+  },
+  {
+    "stage": "quality_largest_cc",
+    "count": 2336
+  },
+  {
+    "stage": "quality_fill",
+    "count": 1997
+  },
+  {
+    "stage": "quality_sam_score",
+    "count": 1916
+  },
+  {
+    "stage": "quality_solidity",
+    "count": 1916
+  },
+  {
+    "stage": "quality_flat_bottom",
+    "count": 1827
+  },
+  {
+    "stage": "quality_straight_edge",
+    "count": 1785
+  },
+  {
+    "stage": "quality_classifier",
+    "count": 1465
+  },
+  {
+    "stage": "final_outlines",
+    "count": 1465
+  }
+]

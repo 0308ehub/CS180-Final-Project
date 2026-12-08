@@ -1,0 +1,30 @@
+[
+  {
+    "stage": "quality_largest_cc",
+    "count": 2336
+  },
+  {
+    "stage": "quality_fill",
+    "count": 1997
+  },
+  {
+    "stage": "quality_sam_score",
+    "count": 1916
+  },
+  {
+    "stage": "quality_solidity",
+    "count": 1916
+  },
+  {
+    "stage": "quality_flat_bottom",
+    "count": 1827
+  },
+  {
+    "stage": "quality_straight_edge",
+    "count": 1785
+  },
+  {
+    "stage": "quality_classifier",
+    "count": 1465
+  }
+]
