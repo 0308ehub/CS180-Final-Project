@@ -30,7 +30,9 @@ Read the repo before starting:
 - `config.yaml`: every threshold. The hand-mask settings are under `person:` (see section 3).
 
 Data: use the full database, Snapshot Serengeti plus ENA24 (22,048 outlines). Serengeti is the main one.
-- Serengeti may not be on this machine; only ENA24 is under `data/runs/full/ena24/`. The app currently logs "skipping missing outline dataset: serengeti".
+- `data/` and `shadows/` are git-ignored, so a fresh clone has neither. Check what's actually on your machine first.
+  - On the original laptop, only ENA24 exists, under `data/runs/full/ena24/`. The app logs "skipping missing outline dataset: serengeti" there.
+  - On a fresh clone, rebuild with the pipeline scripts. For the hand-picked tiny database, the photos were a bird, rabbit, dog and giraffe in `shadows/`. Ask the team for them, or pick your own distinct camera-trap outlines and say so.
 - Work out how to get Serengeti back. Its source and the build steps are in the repo and `REPORT.md`, and the original build took roughly 3 h of SAM.
 - For the "no curation" baseline you need the rejected masks as well as the kept ones. ENA24 still has all of them: `masks/` holds all 2,395, and `quality.parquet` records why each was rejected.
 - Choose the fastest sound route, for example rebuilding only what the story needs, or a representative subset. Say what you did in the write-up.
