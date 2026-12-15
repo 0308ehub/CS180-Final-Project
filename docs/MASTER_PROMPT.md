@@ -32,7 +32,7 @@ Read the repo before starting:
 Data: use the full database, Snapshot Serengeti plus ENA24 (22,048 outlines). Serengeti is the main one.
 - `data/` and `shadows/` are git-ignored, so a fresh clone has neither. Check what's actually on your machine first.
   - On the original laptop, only ENA24 exists, under `data/runs/full/ena24/`. The app logs "skipping missing outline dataset: serengeti" there.
-  - On a fresh clone, rebuild with the pipeline scripts. For the hand-picked tiny database, the photos were a bird, rabbit, dog and giraffe in `shadows/`. Ask the team for them, or pick your own distinct camera-trap outlines and say so.
+  - On a fresh clone, rebuild with the pipeline scripts. For the hand-picked tiny database, copies of the 4 photos are in `docs/presentation_demo/handpicked_photos/`. Rebuild it with `build_custom_db.py docs/presentation_demo/handpicked_photos --run shadows`.
 - Work out how to get Serengeti back. Its source and the build steps are in the repo and `REPORT.md`, and the original build took roughly 3 h of SAM.
 - For the "no curation" baseline you need the rejected masks as well as the kept ones. ENA24 still has all of them: `masks/` holds all 2,395, and `quality.parquet` records why each was rejected.
 - Choose the fastest sound route, for example rebuilding only what the story needs, or a representative subset. Say what you did in the write-up.
@@ -86,7 +86,14 @@ Most of the data steps are documented in `REPORT.md`, so reuse its numbers and t
 9. **What didn't work: flicker.**
    - With 22k outlines, many near-identical shapes score almost the same, so a tiny hand movement flips the match to a completely different animal.
    - One line on why: the score gap between #1 and #2 is tiny.
-10. **The fix at small scale.** A hand-picked database of a few very distinct shapes (`shadows/`). This was our first shadow demo: stable and recognisable, but puppets fit it only loosely.
+10. **The fix at small scale.** A hand-picked database of a few very distinct shapes (`shadows/`). This was our first shadow demo and the one shown in the presentation: stable and recognisable, but puppets fit it only loosely.
+    - Everything from that demo is in `docs/presentation_demo/` (see its README):
+      - the recording
+      - the 4 photos
+      - each photo's silhouette matched against ENA24, which is why we hand-picked
+      - a saved match
+      - a wall-capture failure frame
+    - Use it as the control demonstration for this step.
 11. **Consolidation: scaling the fix to the full database.** Turn the hand-picking into an algorithm:
     1. Drop bad outlines (quality model).
     2. Group near-duplicates (pairwise IoU above a threshold, taking the max over mirrored copies).
