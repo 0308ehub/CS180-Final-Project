@@ -1,0 +1,42 @@
+{
+  "person": {
+    "method": "auto",
+    "mediapipe_model": "data/models/selfie_segmenter.tflite",
+    "mediapipe_model_url": "https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite",
+    "threshold": 0.5,
+    "area_frac_min": 0.03,
+    "area_frac_max": 0.85,
+    "largest_cc_frac_min": 0.95,
+    "detector_score_min": 0.7,
+    "detector_box_iou_min": 0.75,
+    "mask_inside_box_min": 0.95,
+    "sam_mask_score_min": 0.0,
+    "hole_area_max": 500,
+    "center_box": {
+      "width_frac": 0.5,
+      "height_frac": 0.6,
+      "max_fill_frac": 0.9,
+      "max_edge_frac": 0.35
+    },
+    "hands": {
+      "enabled": true,
+      "model": "data/models/hand_landmarker.task",
+      "model_url": "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/latest/hand_landmarker.task",
+      "min_confidence": 0.3,
+      "box_pad_frac": 0.15
+    }
+  },
+  "sam": {
+    "models": {
+      "cuda": "facebook/sam2.1-hiera-base-plus",
+      "mps": "facebook/sam2.1-hiera-small",
+      "cpu": "facebook/sam2.1-hiera-small"
+    },
+    "fallback_id": "facebook/sam-vit-base",
+    "batch_size": 1,
+    "crop_margin_frac": 0.1,
+    "cpu_image_cap": 500,
+    "checkpoint_every": 10,
+    "multimask_output": true
+  }
+}

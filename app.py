@@ -345,7 +345,8 @@ def _build_live_tab(cfg: dict, run: str, config_path: str, person_method: str):
     status = gr.Markdown("Start the webcam to begin live matching.")
     _, _, outputs = _result_components("Your")
     with gr.Row():
-        kind = gr.Dropdown(["iou", "hu", "dino"], value=default_kind(cfg, run), label="Descriptor")
+        live_default = "iou" if person_method == "center_box" else default_kind(cfg, run)
+        kind = gr.Dropdown(["iou", "hu", "dino"], value=live_default, label="Descriptor")
         method = gr.Dropdown(PERSON_METHODS, value=person_method, label="Person segmentation")
     save_button.click(partial(save_live_match, cfg=cfg), state, save_status)
     record_button.click(partial(toggle_recording, cfg=cfg), rec_state, [rec_state, record_button, save_status])

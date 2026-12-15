@@ -1,0 +1,302 @@
+[
+  {
+    "source": "ENA24",
+    "species": "Dog",
+    "path": "animals/000.jpg",
+    "id": "5819"
+  },
+  {
+    "source": "ENA24",
+    "species": "Domestic Cat",
+    "path": "animals/001.jpg",
+    "id": "6733"
+  },
+  {
+    "source": "ENA24",
+    "species": "American Crow",
+    "path": "animals/002.jpg",
+    "id": "8238"
+  },
+  {
+    "source": "ENA24",
+    "species": "American Crow",
+    "path": "animals/003.jpg",
+    "id": "8608"
+  },
+  {
+    "source": "ENA24",
+    "species": "Bird",
+    "path": "animals/004.jpg",
+    "id": "54"
+  },
+  {
+    "source": "ENA24",
+    "species": "White Tailed Deer",
+    "path": "animals/005.jpg",
+    "id": "1796"
+  },
+  {
+    "source": "ENA24",
+    "species": "Eastern Fox Squirrel",
+    "path": "animals/006.jpg",
+    "id": "599"
+  },
+  {
+    "source": "ENA24",
+    "species": "Virginia Opossum",
+    "path": "animals/007.jpg",
+    "id": "2242"
+  },
+  {
+    "source": "ENA24",
+    "species": "Domestic Cat",
+    "path": "animals/008.jpg",
+    "id": "6900"
+  },
+  {
+    "source": "ENA24",
+    "species": "American Crow",
+    "path": "animals/009.jpg",
+    "id": "8288"
+  },
+  {
+    "source": "ENA24",
+    "species": "American Black Bear",
+    "path": "animals/010.jpg",
+    "id": "9411"
+  },
+  {
+    "source": "ENA24",
+    "species": "Virginia Opossum",
+    "path": "animals/011.jpg",
+    "id": "2026"
+  },
+  {
+    "source": "ENA24",
+    "species": "Grey Fox",
+    "path": "animals/012.jpg",
+    "id": "4361"
+  },
+  {
+    "source": "ENA24",
+    "species": "Virginia Opossum",
+    "path": "animals/013.jpg",
+    "id": "2458"
+  },
+  {
+    "source": "ENA24",
+    "species": "Wild Turkey",
+    "path": "animals/014.jpg",
+    "id": "5931"
+  },
+  {
+    "source": "Snapshot Serengeti",
+    "species": "Impala",
+    "path": "animals/015.jpg",
+    "id": "S10/H02/H02_R2/S10_H02_R2_IMAG3191"
+  },
+  {
+    "source": "Snapshot Serengeti",
+    "species": "Giraffe",
+    "path": "animals/016.jpg",
+    "id": "S6/E03/E03_R2/S6_E03_R2_IMAG0433"
+  },
+  {
+    "source": "Snapshot Serengeti",
+    "species": "Hartebeest",
+    "path": "animals/017.jpg",
+    "id": "S5/J05/J05_R3/S5_J05_R3_IMAG0184"
+  },
+  {
+    "source": "Snapshot Serengeti",
+    "species": "Impala",
+    "path": "animals/018.jpg",
+    "id": "S9/E01/E01_R1/S9_E01_R1_IMAG2055"
+  },
+  {
+    "source": "Snapshot Serengeti",
+    "species": "Male lion",
+    "path": "animals/019.jpg",
+    "id": "S2/E09/E09_R3/S2_E09_R3_IMAG0275"
+  },
+  {
+    "source": "Snapshot Serengeti",
+    "species": "Spotted hyena",
+    "path": "animals/020.jpg",
+    "id": "S1/R10/R10_R2/S1_R10_R2_PICT0019"
+  },
+  {
+    "source": "Snapshot Serengeti",
+    "species": "Grant\u2019s gazelle",
+    "path": "animals/021.jpg",
+    "id": "S5/P08/P08_R1/S5_P08_R1_IMAG0645"
+  },
+  {
+    "source": "Snapshot Serengeti",
+    "species": "Secretary bird",
+    "path": "animals/022.jpg",
+    "id": "S4/K07/K07_R1/S4_K07_R1_IMAG0629"
+  },
+  {
+    "source": "Snapshot Serengeti",
+    "species": "Warthog",
+    "path": "animals/023.jpg",
+    "id": "S2/S08/S08_R2/S2_S08_R2_IMAG0016"
+  },
+  {
+    "source": "Snapshot Serengeti",
+    "species": "Hartebeest",
+    "path": "animals/024.jpg",
+    "id": "S4/H07/H07_R2/S4_H07_R2_IMAG2808"
+  },
+  {
+    "source": "Snapshot Serengeti",
+    "species": "Impala",
+    "path": "animals/025.jpg",
+    "id": "S6/E04/E04_R1/S6_E04_R1_IMAG0092"
+  },
+  {
+    "source": "Snapshot Serengeti",
+    "species": "Spotted hyena",
+    "path": "animals/026.jpg",
+    "id": "S5/U12/U12_R4/S5_U12_R4_IMAG0009"
+  },
+  {
+    "source": "Snapshot Serengeti",
+    "species": "Impala",
+    "path": "animals/027.jpg",
+    "id": "S2/B06/B06_R1/S2_B06_R1_PICT0342"
+  },
+  {
+    "source": "Snapshot Serengeti",
+    "species": "Giraffe",
+    "path": "animals/028.jpg",
+    "id": "S5/I03/I03_R2/S5_I03_R2_IMAG0130"
+  },
+  {
+    "source": "Snapshot Serengeti",
+    "species": "Secretary bird",
+    "path": "animals/029.jpg",
+    "id": "S7/N08/N08_R4/S7_N08_R4_IMAG0641"
+  },
+  {
+    "source": "Snapshot Serengeti",
+    "species": "Giraffe",
+    "path": "animals/030.jpg",
+    "id": "S6/I04/I04_R2/S6_I04_R2_IMAG0287"
+  },
+  {
+    "source": "Snapshot Serengeti",
+    "species": "Guinea fowl",
+    "path": "animals/031.jpg",
+    "id": "SER_S11/L07/L07_R1/SER_S11_L07_R1_IMAG0932"
+  },
+  {
+    "source": "Snapshot Serengeti",
+    "species": "Buffalo",
+    "path": "animals/032.jpg",
+    "id": "S4/F12/F12_R1/S4_F12_R1_IMAG1165"
+  },
+  {
+    "source": "Snapshot Serengeti",
+    "species": "Elephant",
+    "path": "animals/033.jpg",
+    "id": "S9/B03/B03_R2/S9_B03_R2_IMAG0027"
+  },
+  {
+    "source": "Snapshot Serengeti",
+    "species": "Grant\u2019s gazelle",
+    "path": "animals/034.jpg",
+    "id": "S5/T11/T11_R3/S5_T11_R3_IMAG0340"
+  },
+  {
+    "source": "Snapshot Serengeti",
+    "species": "Hartebeest",
+    "path": "animals/035.jpg",
+    "id": "S6/R05/R05_R2/S6_R05_R2_IMAG0020"
+  },
+  {
+    "source": "Snapshot Serengeti",
+    "species": "Hartebeest",
+    "path": "animals/036.jpg",
+    "id": "S2/N04/N04_R2/S2_N04_R2_PICT0032"
+  },
+  {
+    "source": "Snapshot Serengeti",
+    "species": "Impala",
+    "path": "animals/037.jpg",
+    "id": "S8/J02/J02_R3/S8_J02_R3_IMAG0272"
+  },
+  {
+    "source": "Snapshot Serengeti",
+    "species": "Wildebeest",
+    "path": "animals/038.jpg",
+    "id": "S2/B05/B05_R3/S2_B05_R3_IMAG0830"
+  },
+  {
+    "source": "Snapshot Serengeti",
+    "species": "Giraffe",
+    "path": "animals/039.jpg",
+    "id": "S7/L03/L03_R3/S7_L03_R3_IMAG0214"
+  },
+  {
+    "source": "Snapshot Serengeti",
+    "species": "Giraffe",
+    "path": "animals/040.jpg",
+    "id": "S7/E03/E03_R3/S7_E03_R3_IMAG0614"
+  },
+  {
+    "source": "Snapshot Serengeti",
+    "species": "Grant\u2019s gazelle",
+    "path": "animals/041.jpg",
+    "id": "S2/E08/E08_R1/S2_E08_R1_IMAG0041"
+  },
+  {
+    "source": "Snapshot Serengeti",
+    "species": "Giraffe",
+    "path": "animals/042.jpg",
+    "id": "S5/D03/D03_R1/S5_D03_R1_IMAG0142"
+  },
+  {
+    "source": "Snapshot Serengeti",
+    "species": "Hartebeest",
+    "path": "animals/043.jpg",
+    "id": "S5/I01/I01_R3/S5_I01_R3_IMAG0136"
+  },
+  {
+    "source": "Snapshot Serengeti",
+    "species": "Thomson\u2019s gazelle",
+    "path": "animals/044.jpg",
+    "id": "S1/E08/E08_R2/S1_E08_R2_PICT3056"
+  },
+  {
+    "source": "Snapshot Serengeti",
+    "species": "Grant\u2019s gazelle",
+    "path": "animals/045.jpg",
+    "id": "S2/Q10/Q10_R2/S2_Q10_R2_PICT0024"
+  },
+  {
+    "source": "Snapshot Serengeti",
+    "species": "Reedbuck",
+    "path": "animals/046.jpg",
+    "id": "S2/C09/C09_R1/S2_C09_R1_IMAG0245"
+  },
+  {
+    "source": "Snapshot Serengeti",
+    "species": "Grant\u2019s gazelle",
+    "path": "animals/047.jpg",
+    "id": "SER_S11/H04/H04_R1/SER_S11_H04_R1_IMAG4883"
+  },
+  {
+    "source": "Snapshot Serengeti",
+    "species": "Giraffe",
+    "path": "animals/048.jpg",
+    "id": "S6/E05/E05_R2/S6_E05_R2_IMAG0406"
+  },
+  {
+    "source": "Snapshot Serengeti",
+    "species": "Giraffe",
+    "path": "animals/049.jpg",
+    "id": "S9/B13/B13_R1/S9_B13_R1_IMAG0046"
+  }
+]

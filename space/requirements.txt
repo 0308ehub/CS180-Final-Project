@@ -1,0 +1,12 @@
+torch @ https://download.pytorch.org/whl/cpu/torch-2.10.0%2Bcpu-cp311-cp311-manylinux_2_28_x86_64.whl ; sys_platform == "linux" and platform_machine == "x86_64"
+torch==2.10.0 ; sys_platform != "linux" or platform_machine != "x86_64"
+torchvision @ https://download.pytorch.org/whl/cpu/torchvision-0.25.0%2Bcpu-cp311-cp311-manylinux_2_28_x86_64.whl ; sys_platform == "linux" and platform_machine == "x86_64"
+torchvision==0.25.0 ; sys_platform != "linux" or platform_machine != "x86_64"
+transformers==5.2.0
+mediapipe==1.4.0
+numpy==2.2.6
+opencv-contrib-python==5.1.0.95
+Pillow==13.0.0
+scipy==1.17.1
+requests==2.34.2
+gradio==6.33.0

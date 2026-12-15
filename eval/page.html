@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trail Cam Mirror · Berkeley CS180</title>
+<meta name="description" content="A hand puppet searches a library of wildlife photographs. Explore the matching process, from raw camera traps to a steady live mirror.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body id="top">
+<header>
+<nav><span class="mark">Berkeley · CS180 / Fall 2026</span>
+<div><a href="#data">Field notes</a><a href="#hands">Replay</a><a href="#consolidation">Results</a></div></nav>
+<h1>Trail Cam <em>Mirror</em></h1>
+<p class="lead">Make a shape with your hand. Somewhere, a wild animal walked past a camera in almost the same shape.</p>
+</header>
+<main>
+<div id="lab">
+<div class="lab-grid">
+<section><span class="tag">01 / Webcam</span><div id="capture" role="img" aria-label="Current frame of the hand recording"></div><output id="stamp" for="frame"></output></section>
+<section><span class="tag">02 / Overlap</span><div class="pane"><canvas id="overlap" width="128" height="128" aria-label="Superimposed silhouettes"></canvas></div><output id="score" for="frame"></output></section>
+<section><span class="tag">03 / Closest animal</span><div class="pane"><img id="animal" alt=""></div><output for="frame" id="winner"></output></section>
+</div>
+<div class="controls">
+<label class="tag" for="frame">Drag to try</label>
+<input id="frame" type="range" min="0" max="149" value="49">
+<div class="manual"><button data-frame="23">Shaka</button><button data-frame="49">Ears</button><button data-frame="73">Point</button><button data-frame="132">Claw</button></div>
+</div>
+<div class="legend"><b>Hand</b><b>Animal</b><b>Shared</b> · Recorded masks, live search in your browser, damper off</div>
+<noscript>Enable JavaScript for the scrubber. All videos and figures below work independently.</noscript>
+</div>
+<div class="intro">{{intro}}</div>
+<article>{{story}}</article>
+</main>
+<footer><span class="mark">Trail Cam Mirror · 2026</span><a href="#top">Back to the mirror ↑</a></footer>
+<script src="lab/masks.js"></script>
+<script src="lab/search.js"></script>
+<script>
+const player = document.getElementById('film');
+let seekTo = 0, resume = false;
+player.onloadedmetadata = () => {
+    player.currentTime = Math.min(seekTo, player.duration);
+    if (resume) player.play().catch(() => {});
+};
+for (const tab of document.querySelectorAll('[data-film]')) {
+    tab.onclick = () => {
+        if (player.readyState) {
+            seekTo = player.currentTime;
+            resume = !player.paused;
+        }
+        player.removeAttribute('poster');
+        for (const source of player.querySelectorAll('source')) {
+            source.src = 'replay/'+tab.dataset.film.replace('.mp4',source.type.startsWith('video/mp4')?'.mp4':'.webm');
+        }
+        player.load();
+        for (const b of document.querySelectorAll('[data-film]')) b.setAttribute('aria-pressed', b===tab);
+    };
+}
+</script>
+</body>
+</html>

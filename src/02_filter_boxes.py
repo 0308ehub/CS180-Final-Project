@@ -24,9 +24,13 @@ def filter_boxes(df: pd.DataFrame, args, cfg: dict) -> tuple[pd.DataFrame, list]
         df = df.sample(args.limit, random_state=cfg["seed"])
     if args.dataset == "serengeti":
         totals_path = Path(cfg["paths"]["data"]) / "serengeti" / "md_totals.json"
-        totals = json.loads(totals_path.read_text())
-        stages.append({"stage": "total_md_images", "count": totals["total_md_images"]})
-        stages.append({"stage": "animal_detection", "count": totals["images_with_animal"]})
+        sample = run_dir(cfg, args.run, args.dataset) / "candidates.parquet"
+        if sample.exists():
+            record(stages, "prefiltered_candidates", df)
+        else:
+            totals = json.loads(totals_path.read_text())
+            stages.append({"stage": "total_md_images", "count": totals["total_md_images"]})
+            stages.append({"stage": "animal_detection", "count": totals["images_with_animal"]})
     else:
         record(stages, "total_frames", df)
     excluded = {x.lower() for x in cfg["datasets"][args.dataset]["excluded_species"]}
