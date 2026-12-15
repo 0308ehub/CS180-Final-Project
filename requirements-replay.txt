@@ -1,0 +1,21 @@
+# Reproduction on Apple silicon with Python 3.11. ffmpeg must be on PATH.
+ijson==3.6.0
+joblib==1.6.0
+gradio==6.33.0
+markdown-it-py==4.3.0
+matplotlib==3.11.2
+mediapipe==1.4.0
+numpy==2.2.6
+opencv-contrib-python==5.1.0.95
+pandas==2.3.3
+Pillow==13.0.0
+pytest==9.2.0
+requests==2.34.2
+pyarrow==26.0.1
+PyYAML==6.0.5
+scikit-image==0.26.0
+scikit-learn==1.9.1
+scipy==1.17.1
+torch==2.10.0
+torchvision==0.25.0
+transformers==5.2.0

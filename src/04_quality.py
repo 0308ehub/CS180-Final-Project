@@ -141,6 +141,7 @@ def write_results(df: pd.DataFrame, flags: list, cfg: dict, run: str, dataset: s
 
 def main() -> None:
     parser = argparse.ArgumentParser()
+    parser.add_argument("--classifier", type=Path, help="Reuse a trusted fitted joblib classifier instead of refitting")
     add_common_args(parser)
     args = parser.parse_args()
     if not args.dataset:
@@ -158,7 +159,7 @@ def main() -> None:
     dino = cache_dino_features(df, root / "features" / "dino_rgb", cfg)
     shape = df[SHAPE_COLUMNS].to_numpy(dtype=np.float32)
     features = combine_features(dino, shape, cfg["quality"]["classifier_features"])
-    model = pooled_classifier(cfg, args.run)
+    model = joblib.load(args.classifier) if args.classifier else pooled_classifier(cfg, args.run)
     df["p_clean"] = np.nan if model is None else model.predict_proba(features)[:, 1]
     rules_pass = df[[flag for _, flag in flags]].all(axis=1)
     threshold = cfg["quality"]["classifier_prob_threshold"]

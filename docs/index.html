@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trail Cam Mirror · Berkeley CS180</title>
+<meta name="description" content="A hand puppet searches a library of wildlife photographs. Explore the matching process, from raw camera traps to a steady live mirror.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body id="top">
+<header>
+<nav><span class="mark">Berkeley · CS180 / Fall 2026</span>
+<div><a href="#data">Field notes</a><a href="#hands">Replay</a><a href="#consolidation">Results</a></div></nav>
+<h1>Trail Cam <em>Mirror</em></h1>
+<p class="lead">Make a shape with your hand. Somewhere, a wild animal walked past a camera in almost the same shape.</p>
+</header>
+<main>
+<div id="lab">
+<div class="lab-grid">
+<section><span class="tag">01 / Webcam</span><div id="capture" role="img" aria-label="Current frame of the hand recording"></div><output id="stamp" for="frame"></output></section>
+<section><span class="tag">02 / Overlap</span><div class="pane"><canvas id="overlap" width="128" height="128" aria-label="Superimposed silhouettes"></canvas></div><output id="score" for="frame"></output></section>
+<section><span class="tag">03 / Closest animal</span><div class="pane"><img id="animal" alt=""></div><output for="frame" id="winner"></output></section>
+</div>
+<div class="controls">
+<label class="tag" for="frame">Drag to try</label>
+<input id="frame" type="range" min="0" max="149" value="49">
+<div class="manual"><button data-frame="23">Shaka</button><button data-frame="49">Ears</button><button data-frame="73">Point</button><button data-frame="132">Claw</button></div>
+</div>
+<div class="legend"><b>Hand</b><b>Animal</b><b>Shared</b> · Recorded masks, live search in your browser, damper off</div>
+<noscript>Enable JavaScript for the scrubber. All videos and figures below work independently.</noscript>
+</div>
+<div class="intro"><p>A pair of fingers looks like rabbit ears to us. To a computer counting shared pixels, it can look more like a pair of legs. That difference became the most interesting part of building our mirror.</p>
+<p>Camera traps catch whole animals grazing, walking and leaving the frame. A shadow puppet often describes just a head. We can never ask the animal to turn a little to the left. We can choose which photographs to keep, how to isolate the hand and when to let a new match take over.</p>
+<p><strong>Our live choice was 50 photos.</strong> Across five hold windows, the mirror switched pictures 24 times with 899 filtered photos. With 50 representatives and a short rule for near ties it switched seven times. The closer fit still belonged to the larger library.</p>
+</div>
+<article><h2 id="idea">From yoga mats to rabbit ears</h2>
+<p>Our first mirror answered a full-body pose with a wildlife photograph. Try the second row below. In cobra pose the body stays low while the head rises. A resting lioness has the same rhythm. Then try tree pose. The search has very few tall, narrow shapes to work with.</p>
+<figure><a href="replay/poses.png" title="View full size"><img loading="lazy" src="replay/poses.png" alt="Twelve early yoga queries and their best matches in the original library. Each block reads left to right from pose to overlap, Hu moments and DINOv2. Scores use different scales."></a><figcaption>Twelve early yoga queries and their best matches in the original library. Each block reads left to right from pose to overlap, Hu moments and DINOv2. Scores use different scales.</figcaption></figure>
+<p>Six of our twelve test poses needed a second segmentation method. The selfie model absorbed mats and lost limbs. Hands gave us another way to play. You can try a new animal while sitting at a desk, bend one finger and see immediately whether the mirror noticed. We traded the difficulty of fitting a body in the frame for the difficulty of separating a small hand from its owner.</p>
+<p><strong>Where the idea fits.</strong> <a href="https://experiments.withgoogle.com/shadow-art">Google ZOO and bit.studio’s Shadow Art</a> uses AI to guide shadow play. <a href="https://openaccess.thecvf.com/content/ICCV2025W/WCCA/papers/Raiyan_HaSPeR_An_Image_Repository_for_Hand_Shadow_Puppet_Recognition_ICCVW_2025_paper.pdf">Raiyan, Amio and Ahmed’s HaSPeR</a> studies recognition of puppet categories. <a href="https://www.microsoft.com/en-us/research/publication/shadowdraw-real-time-user-guidance-for-freehand-drawing/">ShadowDraw</a> searches image edges to guide a drawing. We borrowed the idea of searching with a shape. Our answer is a particular animal at a particular moment, complete with whatever the trail camera happened to see.</p>
+<h2 id="data">Seven million chances to walk by</h2>
+<p>Our two sources behave differently. Eastern North America’s ENA24 has annotated boxes around animals including birds, deer and raccoons. Snapshot Serengeti has long bursts of photographs, often of the same animal. A burst of nearly identical antelope gives the mirror many ways to change photographs without visibly improving the fit.</p>
+<p>We chose to spend our time on the pictures people would see. For Serengeti we searched the detection files and season labels first. One frame per sequence and a cap of 2,500 per species label left 35,951 candidates. With a seeded draw we fetched 30,000 photographs from 7,131,425 metadata records.</p>
+<figure><a href="replay/filter_funnel.jpg" title="View full size"><img loading="lazy" src="replay/filter_funnel.jpg" alt="Original build, with a logarithmic count axis. The two sources narrow to 1,465 ENA24 and 20,583 Serengeti outlines."></a><figcaption>Original build, with a logarithmic count axis. The two sources narrow to 1,465 ENA24 and 20,583 Serengeti outlines.</figcaption></figure>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Original build</th>
+<th style="text-align:right">ENA24</th>
+<th style="text-align:right">Serengeti</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Indexed images</td>
+<td style="text-align:right">8,789</td>
+<td style="text-align:right">7,131,425</td>
+</tr>
+<tr>
+<td>Single allowed box</td>
+<td style="text-align:right">7,897</td>
+<td style="text-align:right">786,437</td>
+</tr>
+<tr>
+<td>Tall enough</td>
+<td style="text-align:right">3,393</td>
+<td style="text-align:right">519,311</td>
+</tr>
+<tr>
+<td>Clear of edges</td>
+<td style="text-align:right">2,395</td>
+<td style="text-align:right">113,652</td>
+</tr>
+<tr>
+<td>Selected and segmented</td>
+<td style="text-align:right">2,395</td>
+<td style="text-align:right">30,000</td>
+</tr>
+<tr>
+<td>Passed six rules</td>
+<td style="text-align:right">1,785</td>
+<td style="text-align:right">24,319</td>
+</tr>
+<tr>
+<td>Passed classifier</td>
+<td style="text-align:right">1,465</td>
+<td style="text-align:right">20,583</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Two different runs.</strong> The original build and audit describe 22,048 outlines. The database files were absent from this checkout. For the new replay we rebuilt a smaller library from both sources, including the rejected masks. We drew 1,600 ENA24 records before filtering and sampled 1,000 Serengeti frames after filtering, using seed 0 and the original fitted classifier. This lets us run every comparison on the same footage within the available compute time. The replay measures this sample alone.</p>
+<p>The rebuild reached the same 113,652 edge-safe Serengeti frames, 63,239 unique sequences and 35,951 capped candidates as the original. Its final draw covered 200 camera sites across all eleven seasons. We segmented 456 ENA24 and 1,000 Serengeti frames, with no failures. Of these, 315 and 777 passed all six rules. The saved classifier retained 246 and 653 respectively. That left <strong>899 outlines from 1,456 masks</strong>.</p>
+<h2 id="boxes">Leave room around the animal</h2>
+<p>We required exactly one allowed animal box, at least a quarter of the frame height, at least five pixels from each edge. Serengeti needed a MegaDetector confidence of 0.80 or higher. People and vehicles were excluded. An animal that extends past the edge has already lost part of its outline before we start.</p>
+<figure><a href="replay/data_quality_grid.jpg" title="View full size"><img loading="lazy" src="replay/data_quality_grid.jpg" alt="Original box selection. Four usable frames above four problems, including a tiny subject, multiple animals and clipping. A tree can still cut a silhouette inside a valid box."></a><figcaption>Original box selection. Four usable frames above four problems, including a tiny subject, multiple animals and clipping. A tree can still cut a silhouette inside a valid box.</figcaption></figure>
+<h2 id="masks">What did the camera actually see?</h2>
+<p>We gave SAM 2.1 Hiera Small the box as a prompt and kept the candidate it scored highest. The original run produced 32,395 masks. Getting an answer every time sounded perfect until we looked at the answers.</p>
+<figure><a href="replay/segmentation.jpg" title="View full size"><img loading="lazy" src="replay/segmentation.jpg" alt="Replay sample. Read across from the detected animal through the padded crop, orange segmentation, mask and normalized outline. The last three rows fail the fill test. Normalization is shown for diagnosis even on rejects."></a><figcaption>Replay sample. Read across from the detected animal through the padded crop, orange segmentation, mask and normalized outline. The last three rows fail the fill test. Normalization is shown for diagnosis even on rejects.</figcaption></figure>
+<p>A camera can catch two animals overlapping. Grass can become part of a belly. The wrong mask can still have a neat boundary and a high model score. We needed a definition of a usable silhouette that we could inspect.</p>
+<h2 id="quality">Learning what to throw away</h2>
+<p>Our labelling tool put the photograph next to the cutout. A person could keep it, reject it or skip it. With the first labels we learned that a spindly set of legs was often exactly the detail we wanted.</p>
+<figure><a href="replay/label_tool_quality.jpg" title="View full size"><img loading="lazy" src="replay/label_tool_quality.jpg" alt="The labelling screen. The reviewer can check whether the mask preserves both horns and all visible legs."></a><figcaption>The labelling screen. The reviewer can check whether the mask preserves both horns and all visible legs.</figcaption></figure>
+<p>Our original fill range was 30–85% of the detection box. It penalized thin animals and admitted dense blobs. We shifted it to 20–60% and lowered minimum solidity from 0.60 to 0.40. After the first full run, animals sliced by posts and tree trunks led us to add a sixth rule.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Keep a mask when…</th>
+<th>What it catches</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>≥90% belongs to one connected piece</td>
+<td>Stray fragments</td>
+</tr>
+<tr>
+<td>Mask area is 20–60% of box area</td>
+<td>Almost empty or solid boxes</td>
+</tr>
+<tr>
+<td>SAM score is ≥0.90</td>
+<td>Uncertain segmentation</td>
+</tr>
+<tr>
+<td>Area is ≥40% of its convex hull</td>
+<td>Sparse tangles</td>
+</tr>
+<tr>
+<td>Bottom tenth covers &lt;80% of width</td>
+<td>A flat cut across the legs</td>
+</tr>
+<tr>
+<td>Top or either side touches &lt;50% along that edge</td>
+<td>Straight cuts within a two-pixel band</td>
+</tr>
+</tbody>
+</table></div>
+<figure><a href="replay/rules.jpg" title="View full size"><img loading="lazy" src="replay/rules.jpg" alt="Pairs from the rebuild, grouped by the first failed test. A rule can discard a perfectly recognizable animal too."></a><figcaption>Pairs from the rebuild, grouped by the first failed test. A rule can discard a perfectly recognizable animal too.</figcaption></figure>
+<p>The first failed rule accounts for each rejection. In our 1,456-mask sample, 22 failed the component check, 173 failed fill, 103 failed the SAM score, eight failed solidity, 33 failed the flat-base rule and 25 failed the straight-edge rule. Of the 1,092 remaining masks, the classifier rejected 193.</p>
+<p><strong>The seventh decision was learned.</strong> We combined six measurements with DINOv2 features from the colour crop. Logistic regression learned from 509 labels, 300 ENA24 and 209 Serengeti. The first pass used only ENA24. Adding Serengeti gave the model examples from both environments. In five stratified folds accuracy was 83.9% ± 2.4 percentage points, compared with 75.2% for always predicting clean. It caught 66% of labelled bad masks. We kept scores of at least 0.5 after the rules.</p>
+<figure><a href="replay/confidence.jpg" title="View full size"><img loading="lazy" src="replay/confidence.jpg" alt="The four highest and four lowest clean scores among rule survivors in the replay sample. A score near one can still hide an incomplete animal."></a><figcaption>The four highest and four lowest clean scores among rule survivors in the replay sample. A score near one can still hide an incomplete animal.</figcaption></figure>
+<p><strong>Would a person keep the results?</strong> The labels informed our thresholds, so cross-validation can flatter us. We checked a separate random sample of 200 original final outlines. One reviewer, also the training labeller, called 178 clean. That is <strong>89%</strong>, just below the 90% target, with a Wilson 95% interval of 83.9–92.6%. Only six audited examples came from ENA24. Raising the classifier cutoff to 0.9 left the observed clean fraction at 89%. A confident mistake survives a stricter cutoff.</p>
+<h2 id="shape">Three ways to see the same shape</h2>
+<p>We kept the largest connected piece, cropped with a two-pixel margin, centred it in a square and resized to 128 × 128. We tried each animal both ways round. A left-facing hand should have a chance to meet a right-facing fox.</p>
+<figure><a href="replay/outlines.jpg" title="View full size"><img loading="lazy" src="replay/outlines.jpg" alt="The rebuilt library. Six ENA24 crops above six Serengeti crops, each with its normalized outline."></a><figcaption>The rebuilt library. Six ENA24 crops above six Serengeti crops, each with its normalized outline.</figcaption></figure>
+<p>We distorted 200 original outlines with shifts up to eight pixels, scale factors from 0.9 to 1.1, rotations up to ten degrees and light erosion or dilation. Then we asked whether the original photo came back among all 22,048 candidates.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Search method</th>
+<th style="text-align:right">First place</th>
+<th style="text-align:right">Top five</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Intersection over union (IoU)</td>
+<td style="text-align:right">48.0%</td>
+<td style="text-align:right">62.0%</td>
+</tr>
+<tr>
+<td>Seven log Hu moments</td>
+<td style="text-align:right">38.5%</td>
+<td style="text-align:right">49.5%</td>
+</tr>
+<tr>
+<td>DINOv2 silhouette cosine</td>
+<td style="text-align:right">79.0%</td>
+<td style="text-align:right">87.0%</td>
+</tr>
+</tbody>
+</table></div>
+<p>Hu moments tolerate rotations so well that a horizontal plank found a vertical giraffe neck. DINOv2 was best at finding a perturbed copy of the same animal. That test says little about which animal feels right for a hand. The planned preference study collected no answers.</p>
+<p>For our live comparison we chose <strong>IoU</strong>. Count the pixels shared by both silhouettes and divide by the pixels covered by either. We can show the disagreement directly, without another neural network pass. The original app also offers Hu and DINOv2, with DINOv2 the historical snapshot default.</p>
+<h2 id="live">A mirror that moves</h2>
+<p>Our first version waited for a snapshot. After the first demo we added a live tab, a guide and a way to save a match. In the classroom version, the left panel shows what the webcam saw, the middle shows the shape we searched for, and the right shows the answer.</p>
+<figure><a href="replay/presentation.jpg" title="View full size"><img loading="lazy" src="replay/presentation.jpg" alt="From the presentation. On the left the wall wins. On the right a saved dog puppet produced 0.773 overlap against the hand-picked dog."></a><figcaption>From the presentation. On the left the wall wins. On the right a saved dog puppet produced 0.773 overlap against the hand-picked dog.</figcaption></figure>
+<p>The live app processes one image at a time, with a configured interval of 0.3 seconds. The presentation recorder saved 37 composite frames across about 20 seconds. Those frames already contain overlays. We needed fresh footage for a fair replay.</p>
+<h2 id="hands">Finding a hand in a room</h2>
+<p>A team member recorded one continuous, unmirrored webcam take, contributed by Stephane Finot. At 10 frames per second, the 15 seconds give us 150 chances per method. A hand enters, makes a shaka, lifts two fingers, points sideways and folds into a claw. The forearm enters from below, a face crosses the guide and a bright stripe runs up the wall. This is a demo with numbers. One room and one performer cannot tell us how it generalizes.</p>
+<figure><video  muted playsinline controls preload="metadata" aria-label="Six methods on the same 150 frames. Orange marks the selected pixels." ><source src="replay/hands.mp4" type='video/mp4; codecs="avc1.64001e"'><source src="replay/hands.webm" type="video/webm"></video><figcaption>Six methods on the same 150 frames. Orange marks the selected pixels. · <a href="replay/hands.mp4">Open film</a></figcaption></figure>
+<p>The selfie segmenter did its job too well. It found the person. Prompting SAM with a person detector still asked for the wrong object. A centred box sometimes reversed the problem and gave us the wall with a hand-shaped hole in it.</p>
+<p>We tried rejecting masks that filled over 90% of the guide or covered over 35% of its border. The breakthrough was to tell SAM which pixels we wanted. MediaPipe estimates a wrist and four knuckles. We passed those five points as positive clicks inside a padded hand box.</p>
+<p>The final version accepts hands centred inside the middle 320 × 216 pixels of the 640 × 360 frame, clips to that guide, and keeps the largest component. Without landmarks it tries the edge-checked box candidates and, if necessary, their least-bordered candidate’s inverse. Clipping can remove a fingertip. The guide can still find something when no hand is present.</p>
+<figure><a href="replay/hands.jpg" title="View full size"><img loading="lazy" src="replay/hands.jpg" alt="Eight moments across six versions. Look at the bright wall, the missing fingertips and the sideways pointing gesture."></a><figcaption>Eight moments across six versions. Look at the bright wall, the missing fingertips and the sideways pointing gesture.</figcaption></figure>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th style="text-align:right">Any mask / 150</th>
+<th style="text-align:right">Clean hand / 150</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Selfie</td>
+<td style="text-align:right">150</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>Person box + SAM</td>
+<td style="text-align:right">150</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>Guide alone</td>
+<td style="text-align:right">150</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>Guide with edge checks</td>
+<td style="text-align:right">150</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>Landmark clicks alone</td>
+<td style="text-align:right">146</td>
+<td style="text-align:right">136</td>
+</tr>
+<tr>
+<td>Clicks in guide with fallback</td>
+<td style="text-align:right">150</td>
+<td style="text-align:right">136</td>
+</tr>
+</tbody>
+</table></div>
+<p>An AI visual review of the six mask strips covered all 150 frames. Our strict count requires the whole gesture inside the guide, recognizable fingers, no substantial forearm, and no face or wall. The first 12 frames are entry. In the click versions we also excluded frame 81 for a shortened finger and 85 for an attached forearm. A looser wrist criterion would give the guide more credit in the last part of the clip. These are visual judgements from one review, without pixel-level ground truth.</p>
+<p><strong>The guide added no clean frames here.</strong> From frame 12 onward the two click methods produced identical masks. In the first few frames the fallback found pieces of the room. We kept the guide because it tells the player where to put their hand. The evidence for better segmentation belongs to the clicks.</p>
+<p>There is a trap in comparing the scores. The edge-checked box reached <strong>0.706</strong> mean top IoU during holds against the same 899 animals. The landmark method reached <strong>0.651</strong>. Even a wall can find a close match if the scoring function only sees its outline.</p>
+<h2 id="flicker">Why the mirror flickers</h2>
+<p>The original 22,048 outlines include long runs of similar standing animals. A change of a few pixels can move one photo past another. We wanted to see how often the mirror changed its mind while the player tried to hold still.</p>
+<p>For every version we replayed every frame without waiting between searches. We marked a hold when at least ten consecutive frames had neighbouring hand masks with IoU of at least 0.80 in camera coordinates. We chose 0.80 by inspecting the opening gestures, before comparing libraries. Every row uses the same five windows, including the selfie baseline. They span <strong>99 frames and 94 adjacent pairs</strong>. A switch means the winning photograph changed between two frames in the same window. Turning the same photograph around does not count.</p>
+<figure><a href="replay/holds.jpg" title="View full size"><img loading="lazy" src="replay/holds.jpg" alt="Five samples from each detected hold. Frames 21–33, 36–55, 61–79, 103–115 and 116–149. The last two are phases of the same spreading hand."></a><figcaption>Five samples from each detected hold. Frames 21–33, 36–55, 61–79, 103–115 and 116–149. The last two are phases of the same spreading hand.</figcaption></figure>
+<figure><a href="replay/flicker.jpg" title="View full size"><img loading="lazy" src="replay/flicker.jpg" alt="A rabbit becomes a baboon for one tenth of a second, then switches back. The same five queries are shown above the 899-photo library and the damped 50-photo library."></a><figcaption>A rabbit becomes a baboon for one tenth of a second, then switches back. The same five queries are shown above the 899-photo library and the damped 50-photo library.</figcaption></figure>
+<figure><a href="replay/timeline.png" title="View full size"><img loading="lazy" src="replay/timeline.png" alt="The same recording searched seven ways. A change of colour marks a new photo. The lower plot tracks the margin between first and second place for two libraries."></a><figcaption>The same recording searched seven ways. A change of colour marks a new photo. The lower plot tracks the margin between first and second place for two libraries.</figcaption></figure>
+<p>With the final hand masks and 899 photos, first and second place were less than 0.02 apart on <strong>70 of the 99 held frames</strong>. The median lead was 0.013. A small tremor can replace an entire photograph. The score gap explains why these changes are possible. It cannot tell us which changes a viewer would notice.</p>
+<h2 id="four">Four animals on purpose</h2>
+<p>Before trying to fix thousands of near ties, we tried four very different photographs. We tried a swan too, then settled on a bird, rabbit, dog and giraffe. Even when we used an animal’s own clear outline as a query, the camera traps often came back with a very different animal.</p>
+<figure><a href="replay/four.jpg" title="View full size"><img loading="lazy" src="replay/four.jpg" alt="Left column, the four presentation shapes rebuilt from the classroom copies. Right, their three nearest ENA24 matches from our new sample, with overlap scores."></a><figcaption>Left column, the four presentation shapes rebuilt from the classroom copies. Right, their three nearest ENA24 matches from our new sample, with overlap scores.</figcaption></figure>
+<figure><video  muted playsinline controls preload="metadata" aria-label="In-class demo, 8 December. The original webcam and outline panels are shown here. We omitted the uncredited web photos from the public cut." ><source src="replay/classroom.mp4" type='video/mp4; codecs="avc1.64001e"'><source src="replay/classroom.webm" type="video/webm"></video><figcaption>In-class demo, 8 December. The original webcam and outline panels are shown here. We omitted the uncredited web photos from the public cut. · <a href="replay/classroom.mp4">Open film</a></figcaption></figure>
+<p>On our control clip the four photographs gave zero switches within holds, yet just two of them won any held frame. The rabbit won 80 and the dog won 19.</p>
+<p>The presentation taught us that recognizability matters. With four choices, you can learn how to get a particular answer. It also forces every awkward hand shape onto one of those four animals. We wanted the variety of wildlife photographs with some of the predictability of the classroom demo.</p>
+<h2 id="consolidation">How many shapes should a mirror keep?</h2>
+<p>We started with the quality-filtered sample. We compared every pair in both orientations and took the larger IoU. Starting with the highest clean score, we kept that photograph and grouped all still-available neighbours with overlap of at least 0.82 around it. This prevents a chain of similar animals from swallowing two shapes that barely resemble each other.</p>
+<p>At this strict threshold only six pairs merged, leaving 893 representatives. Exactly one winning photo changed across all 150 frames, outside the holds. Removing duplicates alone did nothing for the measured flicker on this sample. Scores in the figure are rounded, so two different probabilities can both print as 1.000.</p>
+<figure><a href="replay/groups.png" title="View full size"><img loading="lazy" src="replay/groups.png" alt="Four groups of similar shapes from the replay. Each dark tile marks the retained representative. The numbers give the classifier’s clean score."></a><figcaption>Four groups of similar shapes from the replay. Each dark tile marks the retained representative. The numbers give the classifier’s clean score.</figcaption></figure>
+<p>To shrink the library further we tried 12, 25, 50 and 100 <strong>medoids</strong>. Each is a real animal near the centre of a group. We started with the most central example and repeatedly added the least represented shape. Then we alternated assigning each example to its closest representative and choosing the member with the best mean overlap inside each group. Unlike an average of several masks, each answer still points to one photograph.</p>
+<figure><a href="replay/neighbours.png" title="View full size"><img loading="lazy" src="replay/neighbours.png" alt="Four held queries. The next three columns show their closest filtered outlines, followed by the top three from the chosen smaller library."></a><figcaption>Four held queries. The next three columns show their closest filtered outlines, followed by the top three from the chosen smaller library.</figcaption></figure>
+<figure><div class="media-tabs" aria-label="Replay version"><button data-film="row0.mp4" aria-pressed="false">0 · Raw</button><button data-film="row1.mp4" aria-pressed="false">1 · Filtered</button><button data-film="row2.mp4" aria-pressed="false">2 · Hand</button><button data-film="row3.mp4" aria-pressed="false">3 · Four</button><button data-film="row4.mp4" aria-pressed="false">4 · Distinct</button><button data-film="row5.mp4" aria-pressed="false">5 · Medoids</button><button data-film="row6.mp4" aria-pressed="true">6 · Damper</button></div>
+<video id="film" controls playsinline muted preload="metadata"
+poster="replay/poster6.jpg" aria-label="Comparison of seven versions"><source src="replay/row6.mp4" type='video/mp4; codecs="avc1.64001e"'><source src="replay/row6.webm" type="video/webm"></video>
+<figcaption>Switch versions to keep watching the same moment. The four-photo control shows silhouettes only.</figcaption></figure><!-- end replay -->
+<p>Eight-frame strips · <a href="replay/strip0.jpg">Raw</a> · <a href="replay/strip1.jpg">Filtered</a> · <a href="replay/strip2.jpg">Hand</a> · <a href="replay/strip3.jpg">Four</a> · <a href="replay/strip4.jpg">Distinct</a> · <a href="replay/strip5.jpg">Medoids</a> · <a href="replay/strip6.jpg">Damper</a></p>
+<p>The live damper gives the previous picture a small advantage. If it is still among the top three and the new leader is ahead by less than 0.02 IoU, we keep the old picture. We report both the best available score and the score actually shown.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Replay version</th>
+<th style="text-align:right">Photos</th>
+<th style="text-align:right">Switches</th>
+<th style="text-align:right">Best IoU</th>
+<th style="text-align:right">Shown IoU</th>
+<th style="text-align:right">Mean lead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0 · Selfie, raw</td>
+<td style="text-align:right">1,456</td>
+<td style="text-align:right">20</td>
+<td style="text-align:right">.5842</td>
+<td style="text-align:right">.5842</td>
+<td style="text-align:right">.0080</td>
+</tr>
+<tr>
+<td>1 · Selfie, filtered</td>
+<td style="text-align:right">899</td>
+<td style="text-align:right">7</td>
+<td style="text-align:right">.5724</td>
+<td style="text-align:right">.5724</td>
+<td style="text-align:right">.0224</td>
+</tr>
+<tr>
+<td>2 · Hand, filtered</td>
+<td style="text-align:right">899</td>
+<td style="text-align:right">24</td>
+<td style="text-align:right">.6508</td>
+<td style="text-align:right">.6508</td>
+<td style="text-align:right">.0212</td>
+</tr>
+<tr>
+<td>3 · Hand, classroom</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">.5326</td>
+<td style="text-align:right">.5326</td>
+<td style="text-align:right">.0598</td>
+</tr>
+<tr>
+<td>4 · Hand, distinct</td>
+<td style="text-align:right">893</td>
+<td style="text-align:right">24</td>
+<td style="text-align:right">.6508</td>
+<td style="text-align:right">.6508</td>
+<td style="text-align:right">.0212</td>
+</tr>
+<tr>
+<td>5 · Hand, medoids</td>
+<td style="text-align:right">50</td>
+<td style="text-align:right">13</td>
+<td style="text-align:right">.5935</td>
+<td style="text-align:right">.5935</td>
+<td style="text-align:right">.0326</td>
+</tr>
+<tr>
+<td>6 · Same 50, damper</td>
+<td style="text-align:right">50</td>
+<td style="text-align:right">7</td>
+<td style="text-align:right">.5935</td>
+<td style="text-align:right">.5918</td>
+<td style="text-align:right">.0326</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each row returned a match on all 150 frames. Switches count changes across 94 within-hold pairs. The last three columns average over 99 held frames. The lead is the gap between the two best distinct photos before damping. The four-photo control branched off from the filtered library. Row 4 returns to that filtered library to test grouping. Animal masks and photos in the match videos face the winning direction. We searched both orientations each time.</p>
+<p>The raw selfie search chose an outline later rejected by Stage C on <strong>86 of 150 frames</strong>, including 48 of 99 held frames. The filtered search cannot return a Stage C reject. This checks consistency with our rules. No one separately audited those matches. The selfie result stayed quite steady while tracking the wrong subject.</p>
+<figure><a href="replay/rejections.jpg" title="View full size"><img loading="lazy" src="replay/rejections.jpg" alt="Same selfie frames before and after quality filtering. Each row pairs a raw winner dropped by Stage C with its replacement."></a><figcaption>Same selfie frames before and after quality filtering. Each row pairs a raw winner dropped by Stage C with its replacement.</figcaption></figure>
+<figure><a href="replay/tradeoff.png" title="View full size"><img loading="lazy" src="replay/tradeoff.png" alt="Each point uses the same fixed hand masks and the same holds. Moving left means fewer switches. Moving up means better overlap."></a><figcaption>Each point uses the same fixed hand masks and the same holds. Moving left means fewer switches. Moving up means better overlap.</figcaption></figure>
+<p><strong>Why 50?</strong> We compared several sizes because the number of choices matters to play. With 12 photos, overlap was slightly higher than with 50, but only nine species labels were available. With 25, the damper brought the switch count down to five. With 50, we got 24 labels, eight different photographs during holds and seven switches. Going to 100 bought five more labels and cost four more switches. We chose 50 for variety and steadiness. This choice was made on this recording and needs testing on other players.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Fixed hand search</th>
+<th style="text-align:right">Labels</th>
+<th style="text-align:right">Switches, off</th>
+<th style="text-align:right">Switches, on</th>
+<th style="text-align:right">Shown IoU, on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>12 medoids</td>
+<td style="text-align:right">9</td>
+<td style="text-align:right">13</td>
+<td style="text-align:right">9</td>
+<td style="text-align:right">.6016</td>
+</tr>
+<tr>
+<td>25 medoids</td>
+<td style="text-align:right">12</td>
+<td style="text-align:right">11</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">.5909</td>
+</tr>
+<tr>
+<td>50 medoids</td>
+<td style="text-align:right">24</td>
+<td style="text-align:right">13</td>
+<td style="text-align:right">7</td>
+<td style="text-align:right">.5918</td>
+</tr>
+<tr>
+<td>100 medoids</td>
+<td style="text-align:right">29</td>
+<td style="text-align:right">19</td>
+<td style="text-align:right">11</td>
+<td style="text-align:right">.5993</td>
+</tr>
+<tr>
+<td>899 filtered</td>
+<td style="text-align:right">61</td>
+<td style="text-align:right">24</td>
+<td style="text-align:right">16</td>
+<td style="text-align:right">.6492</td>
+</tr>
+</tbody>
+</table></div>
+<p>The <a href="replay/damper.csv">paired damper comparison</a> uses the same windows and gain of 0.02. Even without changing the library, damping took the 899-photo version from 24 to 16 switches. For the 50-photo version the mean displayed overlap fell by just 0.0017 when damping was enabled.</p>
+<p><strong>Try it.</strong> The browser mirror on the project page recomputes overlap in both directions for the 50 photos at each selected frame. It uses recorded masks and shows the immediate winner so you can scrub backwards. The standalone Gradio app (<a href="replay/try.txt">local setup</a>) takes webcam snapshots or uploads and includes four examples. With cached weights on an Apple M3, two CPU threads and no GPU, the first request took 7.88 seconds and the median of eight warm calls was 1.57 seconds. That includes segmentation, search and rendering, with each example measured twice. We kept SAM for snapshots and left continuous capture to the original local app.</p>
+<p><strong>Walk through the library.</strong> Start at the fox. Each time, turn the remaining silhouettes both ways and take the one that overlaps the current shape most. A signed distance field stores how far each pixel lies inside or outside the boundary. Interpolating those distances lets one outline flow into the next while the photos fade. Only the endpoints are real masks. The in-between shapes illustrate the transition.</p>
+<figure><video poster="replay/walk.jpg" muted playsinline controls preload="metadata" aria-label="One trip through all 50 photographs, each visited once in greedy nearest-neighbour order." ><source src="replay/walk.mp4" type='video/mp4; codecs="avc1.64001e"'><source src="replay/walk.webm" type="video/webm"></video><figcaption>One trip through all 50 photographs, each visited once in greedy nearest-neighbour order. · <a href="replay/walk.mp4">Open film</a></figcaption></figure>
+<h2 id="limits">Where the resemblance breaks</h2>
+<figure><a href="replay/failures.jpg" title="View full size"><img loading="lazy" src="replay/failures.jpg" alt="Four examples from the damped replay. Each row shows the detected hand, its normalized shape, the selected animal’s mask and the source crop."></a><figcaption>Four examples from the damped replay. Each row shows the detected hand, its normalized shape, the selected animal’s mask and the source crop.</figcaption></figure>
+<p>At 4.9 seconds the two raised fingers do find ears, but they belong to a grey fox. At 7.3 and 13.2 seconds a sideways point and a claw both land on the same opossum. That one photograph appeared in 40 of the 99 held frames in the damped version. Stability can mean repeating a weak answer.</p>
+<p>Try covering the fingertips. Much of the overlap remains because the palm supplies most of the area. Yet the ears, horns or beak can disappear completely. On a spread hand the gaps between fingers carry a lot of meaning. An animal’s legs can occupy some of the same pixels and still point the wrong way.</p>
+<p>The mismatch goes back to our source material. The trap records a body crossing a scene. The puppet often contains only a head. Cleaning the database helps with stray branches, but it cannot give us a side portrait the camera never saw. <strong>One last experiment.</strong> Could the gaps between fingers rescue a near tie? We counted dents at least eight pixels deep relative to the convex hull of each 128-pixel outline. Among the 50 photographs within 0.02 IoU of first place, we preferred the closest dent count and broke further ties with overlap. We left damping off to isolate the change.</p>
+<figure><a href="replay/parts.png" title="View full size"><img loading="lazy" src="replay/parts.png" alt="Orange dots mark deep dents. Each row shows a hand, the overlap winner and the alternative. In frame 36 the new choice has ears. In frame 68 it loses the two pointing fingers."></a><figcaption>Orange dots mark deep dents. Each row shows a hand, the overlap winner and the alternative. In frame 36 the new choice has ears. In frame 68 it loses the two pointing fingers.</figcaption></figure>
+<p>The <a href="replay/parts.csv">tiebreak</a> changed 24 of 99 held answers. Switches fell from 13 to 9 and mean IoU slipped from .5935 to .5912. That is less steady than the seven switches with ordinary damping. A dent between legs counts just like a dent between ears. We left it out of the demo. A better test would compare the length, spacing and angle of protrusions, then ask people which answers they prefer across different hands, lighting and rooms.</p>
+<p>The part of the project we would keep is the moment of discovery. A picture can fit beautifully for the wrong reason. Seeing the actual photograph beside the two shapes lets you decide whether the mirror found an animal you meant to make.</p>
+<h2 id="credits">Sources and field notes</h2>
+<p>Both wildlife datasets come from LILA BC under the <a href="https://cdla.io/permissive-1-0/">Community Data License Agreement, Permissive 1.0</a>. Photos are cropped, resized, occasionally reflected and shown alongside computed masks.</p>
+<ul>
+<li><a href="https://lila.science/datasets/ena24detection">ENA24-detection</a> · Yousif, Kays and He, <em>Dynamic Programming Selection of Object Proposals for Sequence-Level Animal Species Classification in the Wild</em>, 2019. The original run used the Hugging Face mirror. The replay uses the public LILA archive.</li>
+<li><a href="https://lila.science/datasets/snapshot-serengeti">Snapshot Serengeti</a> · Swanson and colleagues, <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4460915/"><em>Snapshot Serengeti, high-frequency annotated camera trap images of 40 mammalian species in an African savanna</em></a>, 2015. Detection boxes from <a href="https://lila.science/megadetector-results-for-camera-trap-datasets/">MegaDetector on LILA</a>.</li>
+<li>The team’s control recording and classroom demonstration appear alongside silhouettes from the original yoga tests. <a href="replay/poses.txt">Pose credits and individual licenses</a> list the Wikimedia Commons sources. The four classroom animal photos had no recorded sources. Their silhouettes are confined to the control comparison.</li>
+<li>Segmentation uses Meta SAM 2.1, MediaPipe and torchvision Faster R-CNN. DINOv2 supplies the visual features. AI coding assistance was used for implementation, analysis, visual review and the written artifact.</li>
+</ul>
+<p><a href="replay/holds.json">Frame windows</a> · <a href="replay/detection.csv">Detection results</a> · <a href="replay/metrics.csv">All library sizes</a> · <a href="replay/selection.json">Grouping and selections</a> · <a href="replay/candidates.csv">Source index</a></p>
+</article>
+</main>
+<footer><span class="mark">Trail Cam Mirror · 2026</span><a href="#top">Back to the mirror ↑</a></footer>
+<script src="lab/masks.js"></script>
+<script src="lab/search.js"></script>
+<script>
+const player = document.getElementById('film');
+let seekTo = 0, resume = false;
+player.onloadedmetadata = () => {
+    player.currentTime = Math.min(seekTo, player.duration);
+    if (resume) player.play().catch(() => {});
+};
+for (const tab of document.querySelectorAll('[data-film]')) {
+    tab.onclick = () => {
+        if (player.readyState) {
+            seekTo = player.currentTime;
+            resume = !player.paused;
+        }
+        player.removeAttribute('poster');
+        for (const source of player.querySelectorAll('source')) {
+            source.src = 'replay/'+tab.dataset.film.replace('.mp4',source.type.startsWith('video/mp4')?'.mp4':'.webm');
+        }
+        player.load();
+        for (const b of document.querySelectorAll('[data-film]')) b.setAttribute('aria-pressed', b===tab);
+    };
+}
+</script>
+</body>
+</html>

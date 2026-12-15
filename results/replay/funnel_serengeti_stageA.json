@@ -1,0 +1,30 @@
+[
+  {
+    "stage": "prefiltered_candidates",
+    "count": 299415
+  },
+  {
+    "stage": "single_allowed_box",
+    "count": 289492
+  },
+  {
+    "stage": "minimum_box_height",
+    "count": 289492
+  },
+  {
+    "stage": "away_from_edges",
+    "count": 113652
+  },
+  {
+    "stage": "one_frame_per_sequence",
+    "count": 63239
+  },
+  {
+    "stage": "per_species_cap",
+    "count": 35951
+  },
+  {
+    "stage": "selected",
+    "count": 1000
+  }
+]

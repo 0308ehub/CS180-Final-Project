@@ -1,5 +1,9 @@
 # Trail Cam Mirror
 
+**Final artifact** · [Open the project page locally](docs/index.html) · [Read the report](REPORT.md) · [Reproduce or deploy](REPRODUCE.md) · [Build notes](BUILD_NOTES.md)
+
+Open `docs/index.html` in a browser to try the offline frame scrubber and watch the replay films. The standalone webcam demo lives in [space/](space/). The setup and timings below describe the original full build. Use [the replay environment](requirements-replay.txt) for the new sample.
+
 Pose in front of a webcam; the app finds the real wildlife camera-trap photo whose animal has the most
 similar **silhouette** and draws your outline over that animal, with its species, dataset, camera site and
 timestamp. Nothing is trained except one small logistic-regression quality classifier.
@@ -60,9 +64,8 @@ Writes `labels/quality_labels.csv` (used by stage 4) and `labels/outline_audit.c
 The app has two tabs:
 
 - **Live** (default): the webcam streams and the mask, top three matches and captions update about every
-  0.7 s as you move. A frame takes 0.2–0.5 s to process on this laptop. The displayed match changes only
-  when a new one beats the current one by `app.live.min_score_gain`, so it does not flicker while you hold
-  a pose. Live frames are never saved.
+  0.3 s or as fast as inference allows. The previous match can stay first while it remains in the top three
+  and trails by less than `app.live.min_score_gain`. Save and Record let you explicitly capture results.
 - **Snapshot**: take a webcam photo or upload one, then click Match. The image stays in memory for the
   session, so you can re-match with another descriptor. This tab has "Random match" for comparison, the
   consent checkbox and "Flag top match as bad".
@@ -107,8 +110,9 @@ data/                  datasets, masks, outlines, models (git-ignored, about 19 
 
 ## Privacy
 
-Webcam and uploaded images stay on this machine. Live-tab frames are processed in memory and never
-written to disk. In the Snapshot tab Gradio writes the photo to a temporary file; the app reads it into
+When you run the app locally, webcam and uploaded images are processed on this machine.
+Live-tab Save and Record write selected results to `saved/`. A hosted Gradio instance processes images
+on its server. In the Snapshot tab Gradio writes the photo to a temporary file; the app reads it into
 memory, runs the match and deletes the temporary file immediately. The image is kept only if you tick "I
 agree to save this image for the user study", in which case it is moved to `data/study_poses/`
 (git-ignored). Gradio's own cache is also cleared hourly.
@@ -118,7 +122,7 @@ agree to save this image for the user study", in which case it is moved to `data
 Both datasets are hosted by [LILA BC](https://lila.science) under the Community Data License Agreement
 (permissive variant).
 
-- **ENA24-detection** — Yousif H, Kays R, Zhihai H. Dynamic Programming Selection of Object Proposals for
+- **ENA24-detection** — Yousif H, Kays R, He Z. Dynamic Programming Selection of Object Proposals for
   Sequence-Level Animal Species Classification in the Wild. IEEE Transactions on Circuits and Systems for
   Video Technology, 2019. Loaded from the Hugging Face mirror `davanstrien/ena24-detection`.
 - **Snapshot Serengeti** — Swanson AB, Kosmala M, Lintott CJ, Simpson RJ, Smith A, Packer C (2015) Snapshot

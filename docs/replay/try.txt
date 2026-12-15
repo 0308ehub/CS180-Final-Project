@@ -1,0 +1,12 @@
+Trail Cam Mirror · Webcam and upload
+
+The interactive mirror on the project page runs locally with precomputed hand masks.
+To try your own images use the space/ folder included with the project source.
+From that folder, use Python 3.11 and run
+
+    python -m pip install -r requirements.txt
+    python app.py
+
+Open the local URL printed by Gradio. Select one of the four examples, upload a picture or use the webcam. Keep one hand in the centre against a plain background and press Find my animal. The first request downloads model weights. No account is required.
+
+This is the snapshot edition. The research app in the repository root also supports a continuous webcam feed after rebuilding the sample. See REPRODUCE.md for build and deployment commands.

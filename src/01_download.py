@@ -39,7 +39,8 @@ def ena_files(cfg: dict) -> list[Path]:
     if missing:
         from huggingface_hub import hf_hub_download
         for path in missing:
-            hf_hub_download(cfg["datasets"]["ena24"]["hf_repo"], filename=str(path.relative_to(base)), local_dir=base)
+            hf_hub_download(cfg["datasets"]["ena24"]["hf_repo"], filename=str(path.relative_to(base)),
+                            repo_type="dataset", local_dir=base)
     return out
 
 
