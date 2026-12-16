@@ -79,8 +79,8 @@ async function start(kind) {
   state.frozen = false;
   state.loading = true;
   setButtons(state);
-  setStatus('Loading the on-device model…');
-  setHint('Loading the on-device model…');
+  setStatus('Starting up… this takes around 10 seconds.');
+  setHint('Starting up… this takes around 10 seconds.');
   document.documentElement.dataset.state = 'loading';
   const opened = await session.open(kind, token, state.mode);
   if (!opened || token !== state.token) return;
@@ -111,7 +111,7 @@ function stop(message = 'Ready when you are.') {
   video.load();
   clearResult();
   setButtons(state);
-  setHint('Start the camera or try a sample clip.');
+  setHint('Start the camera or try a sample clip. It takes around 10 seconds to load.');
   setStatus(message);
   document.documentElement.dataset.state = 'idle';
 }
