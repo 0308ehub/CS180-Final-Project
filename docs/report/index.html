@@ -134,11 +134,11 @@ tr.pick td { background:#f7efe9; }
 
 <p>For a small testing dataset we rebuilt a 900 outline sample. We grabbed 5 short samples from each clip where we held a gesture. The issue is that for a lot of these frames, the best matches for a held pose are very close to each other in distance (a pair that would fail Lowe’s ratio test). This causes flickering between matching images while holding the same pose.</p>
 
-<p>For our class demo, we picked 4 good animals we thought differed from each other well. Picking between a bird, rabbit, dog, or giraffe allows each gesture to hold steady and not flicker between images. The problem we now face is keeping this consistency while expanding to a wider dataset.</p>
+<p>For our class demo, we picked 3 good animals we thought differed from each other well. Picking between a bird, rabbit, or dog allows each gesture to hold steady and not flicker between images. The problem we now face is keeping this consistency while expanding to a wider dataset.</p>
 <figure class="clip">
 <video class="web-only" src="media/hand-demo.mp4" poster="media/hand-demo-poster.jpg" width="1396" height="360" autoplay loop muted playsinline controls preload="metadata" aria-label="Class demo: hand shadow puppets matched live to a bird, a rabbit and a dog"></video>
 <img class="print-only" src="media/hand-demo-stills.jpg" alt="Three moments of the class demo: hand puppets matched to a bird, a rabbit and a dog">
-<figcaption>Our class demo with four hand-picked photos. Each view shows the webcam, the hand’s outline and the matched animal.</figcaption></figure>
+<figcaption>Our class demo with three hand-picked photos. Each view shows the webcam, the hand’s outline and the matched animal.</figcaption></figure>
 <p>To solve this, we grouped the 900 outlines by similarity and chose a real animal near the center of each group (k-medoids). This resulted in 50 representative images over 24 species. We then added a damper such that as long as the current photo stays in the top three photos, a new match would need to overtake it by 0.02 IoU in order to replace it. Narrowing down the dataset and also adding this damper results in a live demo that flickers less and has a steadier result. The <a href="https://trail-cam-mirror.vercel.app">live demo</a> uses this same damper.</p>
 
 <div style="max-width:60%;margin:4pt 0 7pt">
@@ -146,7 +146,7 @@ tr.pick td { background:#f7efe9; }
 <thead><tr><th>Hand clip, held frames</th><th class="n">Animals</th><th class="n">Switches</th><th class="n">Avg IoU</th></tr></thead>
 <tbody>
 <tr><td>All filtered outlines</td><td class="n">899</td><td class="n">24</td><td class="n">.651</td></tr>
-<tr><td>Four hand-picked (class demo)</td><td class="n">4</td><td class="n">0</td><td class="n">.533</td></tr>
+<tr><td>Three hand-picked (class demo)</td><td class="n">3</td><td class="n">0</td><td class="n">.533</td></tr>
 <tr><td>50 representatives</td><td class="n">50</td><td class="n">13</td><td class="n">.594</td></tr>
 <tr class="pick"><td>50 representatives + damper</td><td class="n">50</td><td class="n">7</td><td class="n">.592</td></tr>
 </tbody></table>
