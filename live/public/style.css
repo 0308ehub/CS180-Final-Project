@@ -18,10 +18,11 @@ h1, h2 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; line-
 .intro { display: grid; grid-template-columns: 1fr auto; gap: 20px 48px; align-items: end; padding-top: 22px; }
 h1 { font-size: clamp(38px, 4.6vw, 64px); margin: 0 0 10px; }
 h1 em { color: var(--accent); font-style: normal; }
-.lead { font: clamp(17px, 1.5vw, 20px)/1.3 Georgia, serif; max-width: 520px; margin: 0; }
+.lead { font: clamp(17px, 1.5vw, 20px)/1.3 Georgia, serif; max-width: 620px; margin: 0; }
 .controls { max-width: 430px; }
 .actions, .mode { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; }
 .mode { margin-top: 12px; }
+.howto { max-width: 620px; margin: 10px 0 0; font-size: 15px; line-height: 1.5; }
 .dataset { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 4px; margin-top: 12px; }
 #dataset-label { flex-basis: 100%; font: 600 12px/1.45 ui-monospace, Menlo, monospace; }
 @media (max-width: 420px) { .dataset button { padding-inline: 5px; } }
@@ -62,7 +63,7 @@ footer a { color: inherit; text-underline-offset: 3px; }
   .intro { grid-template-columns: 1fr; gap: 12px; padding-top: 14px; }
   h1 { font-size: 34px; margin-bottom: 6px; }
   .lead { font-size: 16px; }
-  [data-state="running"] .lead { display: none; }
+  [data-state="running"] .lead, [data-state="running"] .howto { display: none; }
   .mode { margin-top: 8px; }
   #status { display: block; width: 100%; margin: 0; }
   .privacy { font-size: 11px; }
