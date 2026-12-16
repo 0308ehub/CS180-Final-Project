@@ -22,6 +22,7 @@ h1 em { color: var(--accent); font-style: normal; }
 .controls { max-width: 430px; }
 .actions, .mode { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; }
 .mode { margin-top: 12px; }
+.model-note { margin: 14px 0 0; padding: 9px 12px; border: 1px solid var(--ink); border-radius: 2px; font-size: 14px; line-height: 1.45; }
 .howto { max-width: 620px; margin: 10px 0 0; font-size: 15px; line-height: 1.5; }
 .dataset { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 4px; margin-top: 12px; }
 #dataset-label { flex-basis: 100%; font: 600 12px/1.45 ui-monospace, Menlo, monospace; }
@@ -63,7 +64,7 @@ footer a { color: inherit; text-underline-offset: 3px; }
   .intro { grid-template-columns: 1fr; gap: 12px; padding-top: 14px; }
   h1 { font-size: 34px; margin-bottom: 6px; }
   .lead { font-size: 16px; }
-  [data-state="running"] .lead, [data-state="running"] .howto { display: none; }
+  [data-state="running"] .lead, [data-state="running"] .howto, [data-state="running"] .model-note { display: none; }
   .mode { margin-top: 8px; }
   #status { display: block; width: 100%; margin: 0; }
   .privacy { font-size: 11px; }
