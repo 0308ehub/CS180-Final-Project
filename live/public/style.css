@@ -52,7 +52,10 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--orange); outlin
 .runner small { font: 11px ui-monospace, monospace; }
 .tips { border-top: 1px solid var(--ink); max-width: 690px; margin: 58px auto 40px; padding-top: 18px; }
 .tips h2 { font-size: 40px; margin: 0 0 10px; }
-.tips p { margin: 0; font-size: 18px; }
+.tips h3 { margin: 18px 0 4px; font: 600 13px/1.45 ui-monospace, Menlo, monospace; letter-spacing: .08em; text-transform: uppercase; }
+.tips p, .tips ul { margin: 0; font-size: 17px; }
+.tips ul { padding-left: 1.1em; }
+.tips li { margin: 4px 0; }
 footer { border-top: 1px solid var(--ink); padding: 22px 0 34px; color: #52635b; }
 footer a { color: inherit; text-underline-offset: 3px; }
 

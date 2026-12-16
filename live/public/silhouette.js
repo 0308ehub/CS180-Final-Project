@@ -1,7 +1,9 @@
 const SIZE = 128;
 
-export function largestComponent(mask, width, height) {
+// minShare also keeps components at least that fraction of the largest one (1 = largest only).
+export function largestComponent(mask, width, height, minShare = 1) {
   const labels = new Int32Array(width * height), queue = new Int32Array(width * height);
+  const sizes = [0];
   let label = 0, best = 0, bestLabel = 0;
   for (let start = 0; start < mask.length; start++) {
     if (!mask[start] || labels[start]) continue;
@@ -12,13 +14,14 @@ export function largestComponent(mask, width, height) {
         if (n >= 0 && n < mask.length && mask[n] && !labels[n]) { labels[n] = label; queue[tail++] = n; }
       }
     }
+    sizes.push(tail);
     if (tail > best) { best = tail; bestLabel = label; }
   }
-  return Uint8Array.from(labels, value => value === bestLabel && best ? 1 : 0);
+  return Uint8Array.from(labels, value => value && (value === bestLabel || (minShare < 1 && sizes[value] >= best * minShare)) ? 1 : 0);
 }
 
-export function normalizeMask(mask, width, height, size = SIZE, pad = 2) {
-  const binary = largestComponent(mask, width, height);
+export function normalizeMask(mask, width, height, { size = SIZE, pad = 2, minShare = 1 } = {}) {
+  const binary = largestComponent(mask, width, height, minShare);
   let x0 = width, y0 = height, x1 = -1, y1 = -1;
   for (let i = 0; i < binary.length; i++) if (binary[i]) {
     const x = i % width, y = (i / width) | 0;
@@ -36,6 +39,24 @@ export function normalizeMask(mask, width, height, size = SIZE, pad = 2) {
   return out;
 }
 
+// MediaPipe hand landmark pairs: five fingers and the palm.
+const BONES = [
+  [0, 1], [1, 2], [2, 3], [3, 4], [0, 5], [5, 6], [6, 7], [7, 8], [5, 9], [9, 10], [10, 11],
+  [11, 12], [9, 13], [13, 14], [14, 15], [15, 16], [13, 17], [0, 17], [17, 18], [18, 19], [19, 20],
+];
+const BONE_REACH = 0.22;
+
+function nearBone(x, y, xs, ys, reach) {
+  return BONES.some(([from, to]) => {
+    const dx = xs[to] - xs[from], dy = ys[to] - ys[from];
+    const along = ((x - xs[from]) * dx + (y - ys[from]) * dy) / (dx * dx + dy * dy || 1);
+    const t = Math.min(1, Math.max(0, along));
+    return Math.hypot(x - xs[from] - t * dx, y - ys[from] - t * dy) <= reach;
+  });
+}
+
+// Keeps skin inside each hand's box, minus the forearm. Foreground the model labelled as
+// something else (gloves, odd lighting) still counts when it lies along the hand's bones.
 export function handMask(categories, landmarks, width, height) {
   const out = new Uint8Array(width * height);
   for (const points of landmarks || []) {
@@ -51,7 +72,7 @@ export function handMask(categories, landmarks, width, height) {
     const ax = points[9].x * width - wx, ay = points[9].y * height - wy, length = Math.hypot(ax, ay) || 1;
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
       const v = categories[y*width+x], projection = ((x-wx)*ax + (y-wy)*ay) / length;
-      if (projection >= -.2 * length && (useSkin ? v === 2 : v !== 0)) out[y*width+x] = 1;
+      if (projection >= -.2 * length && (useSkin ? v === 2 || (v !== 0 && nearBone(x, y, xs, ys, BONE_REACH * length)) : v !== 0)) out[y*width+x] = 1;
     }
   }
   return out;

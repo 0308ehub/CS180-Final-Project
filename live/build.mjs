@@ -1,7 +1,6 @@
-import { cp, mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
+import { cp, mkdir, rm, stat, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import vm from 'node:vm';
 
 const root = dirname(fileURLToPath(import.meta.url));
 const dist = join(root, 'dist');
@@ -52,16 +51,10 @@ await copy(
 for (const file of ['hands.mp4', 'poses_control.mp4']) {
   await copy(join(root, '../control', file), join(dist, 'samples', file));
 }
-for (let index = 0; index < 50; index += 1) {
-  const name = `${String(index).padStart(3, '0')}.jpg`;
-  await copy(join(root, '../space/animals', name), join(dist, 'animals', name));
+for (const mode of ['hands', 'body']) {
+  await copy(join(root, 'library', `${mode}.json`), join(dist, 'library', `${mode}.json`));
 }
-
-const context = {};
-vm.createContext(context);
-const masks = await readFile(join(root, '../docs/lab/masks.js'), 'utf8');
-const library = vm.runInContext(`${masks}; library`, context);
-await writeFile(join(dist, 'library.json'), JSON.stringify({ animals: library.animals }));
+await cp(join(root, 'library/photos'), join(dist, 'animals'), { recursive: true });
 
 await download(
   'https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_multiclass_256x256/float32/latest/selfie_multiclass_256x256.tflite',

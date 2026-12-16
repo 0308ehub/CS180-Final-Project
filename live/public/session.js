@@ -13,6 +13,9 @@ import {
   tintMask,
 } from './view.js';
 
+// A two-handed puppet can split into two pieces once the forearms are trimmed.
+const TWO_HAND_SHARE = 0.3;
+
 function area(mask) {
   let count = 0;
   for (const value of mask) count += value;
@@ -39,7 +42,8 @@ function masksFromResult(result, mode) {
   const source = mode === 'hands'
     ? handMask(categories, result.hands?.landmarks || [], width, height)
     : Uint8Array.from(categories, value => value ? 1 : 0);
-  return { source, normalized: normalizeMask(source, width, height) };
+  const normalized = normalizeMask(source, width, height, mode === 'hands' ? { minShare: TWO_HAND_SHARE } : {});
+  return { source, normalized };
 }
 
 async function waitForVideo() {
@@ -47,7 +51,7 @@ async function waitForVideo() {
   await new Promise(resolve => video.addEventListener('loadeddata', resolve, { once: true }));
 }
 
-export function createSession({ animals, state, onError, onEnded }) {
+export function createSession({ state, onError, onEnded }) {
   let animationFrame = 0;
   let lastFrame = 0;
   let inferenceBusy = false;
@@ -133,7 +137,7 @@ export function createSession({ animals, state, onError, onEnded }) {
         return;
       }
       tintMask(source);
-      const ranked = state.damper(rank(packBits(normalized), animals));
+      const ranked = state.damper(rank(packBits(normalized), state.animals));
       window.__demo.lastQuery = normalized;
       window.__demo.lastRank = ranked;
       showRank(normalized, ranked);

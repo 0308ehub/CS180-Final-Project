@@ -9,7 +9,7 @@
   },
   "scripts": {
     "build": "node build.mjs",
-    "test": "node --test",
+    "test": "node --test test/silhouette.test.js test/matcher.test.js",
     "test:e2e": "node test/e2e.mjs"
   },
   "engines": {

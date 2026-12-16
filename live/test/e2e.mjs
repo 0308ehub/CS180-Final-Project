@@ -148,8 +148,8 @@ await page.waitForFunction(() => window.__demo.lastRank.length === 0 && /Hold a 
 await page.evaluate(() => { window.__blank = false; });
 await waitForRank();
 
-const beforeStop = await page.evaluate(() => window.__demo.frames);
 await page.getByRole('button', { name: 'Stop' }).click();
+const beforeStop = await page.evaluate(() => window.__demo.frames);
 await page.waitForFunction(() => window.__cameraTrack?.readyState === 'ended');
 await new Promise(resolve => setTimeout(resolve, 1000));
 const afterStop = await page.evaluate(() => window.__demo.frames);

@@ -43,7 +43,6 @@ function errorMessage(error) {
 }
 
 const session = createSession({
-  animals: state.animals,
   state,
   onError(error) {
     state.running = false;
@@ -63,12 +62,17 @@ const session = createSession({
   },
 });
 
-async function loadAnimals() {
-  if (state.animals.length) return;
-  const response = await fetch('library.json');
-  if (!response.ok) throw new Error(`Animal library failed: ${response.status}`);
-  state.animals.push(...(await response.json()).animals);
-  preloadAnimals(state.animals);
+const libraries = {};
+
+// Hands match a few distinct puppet animals; whole bodies match the varied camera-trap set.
+async function loadAnimals(mode) {
+  if (!libraries[mode]) {
+    const response = await fetch(`library/${mode}.json`);
+    if (!response.ok) throw new Error(`Animal library failed: ${response.status}`);
+    libraries[mode] = (await response.json()).animals;
+    if (mode === 'hands') preloadAnimals(libraries[mode]);
+  }
+  return libraries[mode];
 }
 
 async function start(kind) {
@@ -85,8 +89,10 @@ async function start(kind) {
   const opened = await session.open(kind, token, state.mode);
   if (!opened || token !== state.token) return;
   try {
-    await loadAnimals();
+    const animals = await loadAnimals(state.mode);
     if (token !== state.token) return;
+    state.animals = animals;
+    state.damper = createDamper();
     state.loading = false;
     state.running = true;
     document.documentElement.dataset.state = 'running';
