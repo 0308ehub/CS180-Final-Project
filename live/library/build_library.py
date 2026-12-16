@@ -4,6 +4,9 @@ clean.json     the 50-animal library (space/) measured in the report
 original.json  camera-trap outlines only: the 50-animal library (space/) plus a
                species-balanced selection of the full run
 
+picked.json (the bird, rabbit and dog from the class demo) and its puppet-*.jpg photos
+are kept as they are; this script does not rebuild them.
+
 Needs a local full pipeline run that is not in git, so the output is committed:
     python live/library/build_library.py <repo holding data/runs/full>
 """
@@ -111,8 +114,10 @@ def main():
     parser.add_argument("--limit", type=int, default=1500)
     parser.add_argument("--threshold", type=float, default=0.82, help="skip outlines overlapping a kept one by this much")
     args = parser.parse_args()
-    shutil.rmtree(OUT / "photos", ignore_errors=True)
-    (OUT / "photos").mkdir()
+    (OUT / "photos").mkdir(exist_ok=True)
+    for photo in (OUT / "photos").glob("*.jpg"):
+        if not photo.name.startswith("puppet-"):
+            photo.unlink()
     clean = original_fifty()
     original = clean + camera_traps(args.full_root, args.limit, args.threshold)
     for name, animals in (("clean", clean), ("original", original)):

@@ -51,7 +51,7 @@ await copy(
 for (const file of ['hands.mp4', 'poses_control.mp4']) {
   await copy(join(root, '../control', file), join(dist, 'samples', file));
 }
-for (const dataset of ['clean', 'original']) {
+for (const dataset of ['picked', 'clean', 'original']) {
   await copy(join(root, 'library', `${dataset}.json`), join(dist, 'library', `${dataset}.json`));
 }
 await cp(join(root, 'library/photos'), join(dist, 'animals'), { recursive: true });

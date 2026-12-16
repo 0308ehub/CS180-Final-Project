@@ -24,7 +24,7 @@ h1 em { color: var(--accent); font-style: normal; }
 .mode { margin-top: 12px; }
 .dataset { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 4px; margin-top: 12px; }
 #dataset-label { flex-basis: 100%; font: 600 12px/1.45 ui-monospace, Menlo, monospace; }
-@media (max-width: 420px) { .dataset button { padding-inline: 9px; } }
+@media (max-width: 420px) { .dataset button { padding-inline: 5px; } }
 .privacy { width: 100%; order: 3; font-weight: 400; color: #52635b; }
 button { background: transparent; color: inherit; border: 1px solid var(--ink); border-radius: 2px; padding: 9px 13px; cursor: pointer; }
 button:hover, button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }

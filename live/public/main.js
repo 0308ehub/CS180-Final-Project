@@ -75,7 +75,7 @@ async function loadAnimals(dataset) {
     const response = await fetch(`library/${dataset}.json`);
     if (!response.ok) throw new Error(`Animal library failed: ${response.status}`);
     libraries[dataset] = (await response.json()).animals;
-    if (dataset === 'clean') preloadAnimals(libraries[dataset]);
+    if (dataset !== 'original') preloadAnimals(libraries[dataset]);
   }
   return libraries[dataset];
 }
