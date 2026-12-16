@@ -119,7 +119,7 @@ tr.pick td { background:#f7efe9; }
 
 <div class="row" style="--n:2;grid-template-columns:1fr 1.08fr">
 <figure><div class="shot" style="--ar:3.62/1"><img src="fig/2a-face.jpg" alt="Selfie segmenter masks covering the whole upper body"></div><figcaption>In these frames from the hand clip, the selfie mask includes the player’s head and shoulders along with the hand.</figcaption></figure>
-<figure><div class="shot" style="--ar:4.8/1"><img src="../replay/presentation.jpg" alt="Wall and dog puppet with the masks returned in the class demo"></div><figcaption>Two results from the same guide box in class. On the left SAM traced the wall. On the right it caught the dog puppet’s open jaws.</figcaption></figure>
+<figure><div class="shot" style="--ar:3.88/1"><img src="fig/2e-wallmatch.jpg" alt="Class demo frame: SAM traced a strip of wall inside the guide box, and the strip was matched to a dog"></div><figcaption>A frame from our class demo. Inside the guide box SAM traced a strip of wall instead of the hand, and that strip was matched to the dog.</figcaption></figure>
 </div>
 
 <p>The initial silhouettes of our hands were imprecise, and what fixed this was telling SAM exactly which pixels we wanted. Google’s MediaPipe hand tracker finds the wrist and knuckles, and we pass those five points to SAM as clicks on the object. In a visual review of 150 frames, the guide alone produced zero clean hand masks. With clicks, however, 136 of those frames passed.</p>
@@ -156,7 +156,7 @@ tr.pick td { background:#f7efe9; }
 <p>We created a separate library of 1,510 outlines for the full-body clip. The overlap averaged 63%. The best matches often came when the user was turned sideways and left space between their limbs, removing the blob-like effect.</p>
 <figure class="clip web-only">
 <video src="media/yoga-demo.mp4" poster="media/yoga-demo-poster.jpg" width="1120" height="360" autoplay loop muted playsinline controls preload="metadata" aria-label="Full-body yoga poses matched to camera-trap animals from the 1,510-outline library"></video>
-<figcaption>The full-body clip matched against all 1,510 outlines. The insets compare the player’s outline with the animal’s.</figcaption></figure>
+<figcaption>The full-body clip matched against our 1,510-outline library, which is almost all ENA24 (1,475 outlines, plus 35 from Serengeti). The insets compare the player’s outline with the animal’s. “View a sample clip” in the live demo plays this same clip against the Original · 1,550 set, which adds Snapshot Serengeti animals.</figcaption></figure>
 
 <div class="aside">
 <table>
@@ -180,7 +180,7 @@ tr.pick td { background:#f7efe9; }
 </div>
 
 <h3>Walking through the library</h3>
-<p>Fifty distinct shapes make for a natural tour. We start with a grey fox and keep moving to the most similar animal that has not yet been visited, blending each pair of outlines by interpolating their signed distance fields while the photos cross-fade. Each photo is a real animal; we generate the shapes between them.</p>
+<p>Fifty distinct shapes make for a natural tour. We start with a grey fox and keep moving to the most similar animal that has not yet been visited, blending each pair of outlines by interpolating their signed distance fields while the photos cross-fade. Each photo is a real animal; we generate the shapes between them. Interpolating the shapes makes each change from one match to the next smoother than a hard cut.</p>
 <figure style="margin-bottom:7pt"><div class="shot" style="--ar:7.5/1"><img src="fig/4d-morph.jpg" alt="Grey fox morphing into a dog and then a domestic cat"></div><figcaption>Grey fox, then a dog, then a domestic cat. Real photos at the ends, interpolated shapes in between.</figcaption></figure>
 
 <h2>What's next</h2>
