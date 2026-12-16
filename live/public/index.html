@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Trail Cam Mirror</title>
+    <meta name="description" content="Pose at your webcam and find the wild animal with the most similar silhouette.">
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <header class="site-head">
+      <span class="mark">Trail Cam Mirror</span>
+      <span class="kicker">UC Berkeley CS180</span>
+    </header>
+    <main>
+      <section class="intro">
+        <div>
+        <h1>Find your <em>wild</em> side.</h1>
+        <p class="lead">Pose with your body or hands. We’ll find the camera-trap animal with the most similar silhouette.</p>
+        </div>
+        <div class="controls">
+        <div class="actions">
+          <button id="start" class="primary">Start camera</button>
+          <button id="sample">Try a sample clip</button>
+          <span class="privacy">Frames are processed on your device and are never uploaded.</span>
+        </div>
+        <div class="mode">
+          <div role="group" aria-label="Mode">
+            <button data-mode="body" aria-pressed="true">Whole body</button>
+            <button data-mode="hands" aria-pressed="false">Hands</button>
+          </div>
+          <button id="freeze" aria-pressed="false" disabled>Freeze</button>
+          <span id="status" role="status" aria-live="polite">Ready when you are.</span>
+        </div>
+        </div>
+      </section>
+      <section id="demo" aria-label="Trail Cam Mirror demo">
+        <div class="panels">
+          <article class="you panel">
+            <p class="tag">01 / You</p>
+            <div class="video-wrap">
+              <video id="video" playsinline muted></video>
+              <canvas id="mask"></canvas>
+            </div>
+            <p id="hint" class="message">Start the camera or try a sample clip.</p>
+          </article>
+          <article class="overlap panel">
+            <p class="tag">02 / Overlap <output id="score">—</output></p>
+            <div class="overlap-box"><canvas id="overlap" width="128" height="128"></canvas></div>
+            <p class="legend"><span class="orange">you</span><span class="mint">animal</span><span class="paper">overlap</span></p>
+          </article>
+          <article class="animal panel">
+            <p class="tag">03 / Closest animal</p>
+            <div class="animal-box"><img id="animal" alt="" hidden></div>
+            <h2 id="winner">No match yet</h2>
+            <p id="source" class="source">—</p>
+          </article>
+        </div>
+        <div class="runners" id="runners" aria-label="Runner-up matches"></div>
+      </section>
+      <section class="tips">
+        <h2>How to get a good match</h2>
+        <p>Use a plain wall. Turn side-on. Try a low horizontal pose with gaps between your limbs. Downward dog can find a grazing gazelle.</p>
+      </section>
+    </main>
+    <footer>
+      <p>UC Berkeley CS180, Fall 2026 · Wildlife silhouettes from <a href="https://lila.science/datasets/ena24detection">ENA24-detection</a> and <a href="https://lila.science/datasets/snapshot-serengeti">Snapshot Serengeti</a>, distributed under <a href="https://cdla.io/permissive-1-0/">CDLA-Permissive</a>. Segmentation by <a href="https://ai.google.dev/edge/mediapipe/solutions/vision/image_segmenter">MediaPipe</a>. Hand clip by Stephane Finot. <a href="https://github.com/0308ehub/CS180-Final-Project">Project credits</a>.</p>
+    </footer>
+    <script type="module" src="main.js"></script>
+  </body>
+</html>
