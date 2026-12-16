@@ -45,12 +45,22 @@ th { border-bottom:0.9pt solid #333; font-weight:600; }
 td.n, th.n { text-align:right; font-variant-numeric:tabular-nums; }
 tr.pick td { background:#f7efe9; }
 .refs { font-size:7.6pt; color:var(--muted); line-height:1.3; margin-top:10pt; }
+.demo { margin:0 0 9pt; }
+.demo a { display:inline-block; padding:5pt 11pt; border-radius:4pt; background:#b5492a; color:#fff; font:700 11.5pt Helvetica, Arial, sans-serif; text-decoration:none; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+.demo a span { font-weight:400; margin-left:5pt; }
+.demo a:hover { background:#8f361d; }
+.demo a:focus-visible { outline:2pt solid #1d1d1b; outline-offset:2pt; }
+.clip { margin:5pt 0 8pt; }
+.clip video, .clip img { display:block; width:100%; height:auto; }
+@media screen { .clip .print-only { display:none; } }
+@media print { .web-only, .clip .web-only { display:none; } .hand-grid .shot { --ar:3.4/1 !important; } .shot:has(img[src="fig/1d-sam.jpg"]), .shot:has(img[src="fig/1f-rules.jpg"]) { --ar:2.95/1 !important; } }
 </style>
 </head>
 <body>
 
 <h1>Trail Cam Mirror</h1>
-<p class="sub">[Team names] · CS180 Fall 2026 · [demo link] · <a href="https://github.com/0308ehub/CS180-Final-Project/tree/main/docs">project files, videos and data</a></p>
+<p class="sub">Alan Wei, Stephane Finot, Theo Dela Cruz · CS180 Fall 2026 · <a href="https://github.com/0308ehub/CS180-Final-Project/tree/main/docs">project files, videos and data</a></p>
+<p class="demo"><a href="https://trail-cam-mirror.vercel.app">Try the live demo <span>trail-cam-mirror.vercel.app</span></a></p>
 
 <figure>
 <div class="shot" style="--ar:6.27/1"><img src="fig/hero.jpg" alt="Downward dog matched to a grazing white-tailed deer, and a seated pose matched to a sitting bobcat"></div>
@@ -91,7 +101,7 @@ tr.pick td { background:#f7efe9; }
 <p>We tried three ways to compare outlines. Hu moments summarize a shape with seven numbers but lose its orientation. DINOv2 features recovered distorted copies of the same animal more often than IoU did (79% versus 48%). We chose IoU because a player can see exactly why a match won. We also compare each outline with its reflection so the player can face either way.</p>
 
 <h2><span>2</span>Seeing the player</h2>
-<p>The other half of the mirror is a clean silhouette of you, live from a webcam. Here’s how we went from sitting at a desk to standing across the room.</p>
+<p>Next, we move on to making silhouettes of you, live from a webcam. Our project progressed from sitting at a desk to standing across the room.</p>
 
 <div class="steps">
 <div><strong>1 · Face and upper body</strong>too little shape</div>
@@ -101,20 +111,20 @@ tr.pick td { background:#f7efe9; }
 <div class="win"><strong>5 · Whole-body poses</strong>best matches</div>
 </div>
 
-<p>We started with face and upper-body posing, since that is the most straightforward thing to do in front of a webcam. An outline of a head and shoulders is close to an oval, and an oval overlaps most animals about equally, so the matches felt random.</p>
-<p>Then a participant tried making shadow puppets. Suddenly we had ears and snouts to match, if we could isolate the hand. The selfie segmenter picked up the whole person, as did SAM when we gave it a person detector’s box. We drew a smaller green guide box for the player to put a hand inside. During our class demo, SAM picked the wall inside the box.</p>
+<p>We started with just face and upper-body posing, since this was pretty straightforward with a webcam setup. As you can imagine, with just your head and shoulders, we consistently got oval-shaped outlines, which overlap with most animals about equally. This made the live results seem like random matches.</p>
+<p>We next tried using shadow puppets. These created ears and snouts we could match to, if we could isolate just the hand itself. Our segmenter picked up the whole person, as did SAM when we gave it a person detector’s box, so we created a smaller box in the user interface for the user to put their hands inside. During our class demo, SAM picked the wall inside the box and created silhouettes of only what was inside that region.</p>
 
 <div class="row" style="--n:2;grid-template-columns:1fr 1.08fr">
 <figure><div class="shot" style="--ar:3.62/1"><img src="fig/2a-face.jpg" alt="Selfie segmenter masks covering the whole upper body"></div><figcaption>In these frames from the hand clip, the selfie mask includes the player’s head and shoulders along with the hand.</figcaption></figure>
 <figure><div class="shot" style="--ar:4.8/1"><img src="../replay/presentation.jpg" alt="Wall and dog puppet with the masks returned in the class demo"></div><figcaption>Two results from the same guide box in class. On the left SAM traced the wall. On the right it caught the dog puppet’s open jaws.</figcaption></figure>
 </div>
 
-<p>What fixed it was telling SAM exactly which pixels we meant. Google's MediaPipe hand tracker finds the wrist and knuckles, and we pass five of those points to SAM as clicks on the object. In an AI-assisted visual review of 150 frames, the guide alone produced zero clean hand masks. With the clicks, 136 passed.</p>
+<p>The initial silhouettes of our hands were imprecise, and what fixed this was telling SAM exactly which pixels we wanted. Google’s MediaPipe hand tracker finds the wrist and knuckles, and we pass those five points to SAM as clicks on the object. In a visual review of 150 frames, the guide alone produced zero clean hand masks. With clicks, however, 136 of those frames passed.</p>
 
-<figure style="margin-bottom:7pt"><div class="shot" style="--ar:2.85/1"><img src="fig/2g-grid.jpg" alt="Four moments of the hand clip under six segmentation methods"></div><figcaption>Each row shows one frame processed six ways. From left to right we tried a selfie mask, a person box, a guide box, a guide with edge checks, landmark clicks and clicks with the guide. Orange marks the selected pixels. The last two columns follow the fingers.</figcaption></figure>
+<figure class="hand-grid" style="margin-bottom:7pt"><div class="shot" style="--ar:2.85/1"><img src="fig/2g-grid.jpg" alt="Four moments of the hand clip under six segmentation methods"></div><figcaption>Each row shows one frame processed six ways. From left to right we tried a selfie mask, a person box, a guide box, a guide with edge checks, landmark clicks and clicks with the guide. Orange marks the selected pixels. The last two columns follow the fingers.</figcaption></figure>
 
 <h3>Settling on full-body poses</h3>
-<p>Google’s Shadow Art already turned hand shadows into animals, and even a clean puppet usually gave us just a head. Our camera traps mostly saw whole animals from the side. A yoga class gave us an idea. What if we stepped back from the webcam and used our whole bodies? Now we could simply ask SAM for the person. Those poses gave us our most convincing matches.</p>
+<p>Google’s Shadow Art turns hand shadows into animals, and a clean puppet usually gave us just the head of an animal or a specific defining feature. However, our original camera trap images captured whole animals from the side. After taking a yoga DeCal, we had the idea to capture our whole bodies for silhouettes. Now, we could just ask SAM for the person. Those poses ended up giving us great matches.</p>
 
 <h2><span>3</span>Testing a live mirror</h2>
 <p>Try holding the same pose twice and you’ll see why we recorded our tests. Even a slight shift can change which animal wins. We saved 15 seconds of hand puppets and 41 seconds of full-body poses, then replayed the same frames as we changed settings. We measured both the overlap of the displayed match and how often the photo changed during a hold.</p>
@@ -123,6 +133,10 @@ tr.pick td { background:#f7efe9; }
 <p>For the hand test we rebuilt a sample of 899 outlines from both datasets. On 70 of the 99 held frames, the two best matches were within 0.02 IoU of each other. A slight movement could send a rabbit off the screen and bring it back a tenth of a second later.</p>
 
 <p>Our class demo gave us the opposite result. With just four hand-picked animals, the picture stayed steady through every hold, but every gesture had to fit a bird, rabbit, dog or giraffe. Could we keep that steadiness and still give players a wider choice?</p>
+<figure class="clip">
+<video class="web-only" src="media/hand-demo.mp4" poster="media/hand-demo-poster.jpg" width="1396" height="360" autoplay loop muted playsinline controls preload="metadata" aria-label="Class demo: hand shadow puppets matched live to a bird, a rabbit and a dog"></video>
+<img class="print-only" src="media/hand-demo-stills.jpg" alt="Three moments of the class demo: hand puppets matched to a bird, a rabbit and a dog">
+<figcaption>Our class demo with four hand-picked photos. Each view shows the webcam, the hand’s outline and the matched animal.</figcaption></figure>
 <p>We grouped the 899 outlines by similarity and chose a real animal near the center of each group (k-medoids). The 50 representatives covered 24 species. Then we added a damper that keeps the current photo until a challenger beats its score by more than 0.02. During holds, the picture changed 24 times with all 899 outlines, 13 times with 50 representatives and 7 times with the damper. Average overlap fell from 0.65 to 0.59.</p>
 
 <div class="aside" style="align-items:center">
@@ -140,7 +154,10 @@ tr.pick td { background:#f7efe9; }
 <p>A steady answer can still look wrong. The opossum stays put, but the rabbit’s outline follows the fingers more closely. Would a whole-body pose give us a better match?</p>
 
 <h2 style="break-before:page"><span>4</span>What you get when you play</h2>
-<p>For the full-body clip we searched a separate library of 1,510 outlines. Overlap averaged 63%. The clearest matches often came when the player turned sideways and left space between the limbs. Look at the bend in the player’s back and the gap under the bear’s belly.</p>
+<p>We created a separate library of 1,510 outlines for the full-body clip. The overlap averaged 63%. The best matches often came when the user was turned sideways and left space between their limbs, removing the blob-like effect. You can see this in the gap between Stephane’s arms and legs in the forward fold, which matches the space under the bear’s belly.</p>
+<figure class="clip web-only">
+<video src="media/yoga-demo.mp4" poster="media/yoga-demo-poster.jpg" width="1120" height="360" autoplay loop muted playsinline controls preload="metadata" aria-label="Full-body yoga poses matched to camera-trap animals from the 1,510-outline library"></video>
+<figcaption>The full-body clip matched against all 1,510 outlines. The insets compare the player’s outline with the animal’s.</figcaption></figure>
 
 <div class="aside">
 <table>
@@ -156,7 +173,7 @@ tr.pick td { background:#f7efe9; }
 <figure><div class="shot" style="--ar:3.11/1"><img src="fig/4c-standing-fail.jpg" alt="Standing upright matched to a crow"></div><figcaption>Standing upright scores 61% against a crow.</figcaption></figure>
 </div>
 
-<p>The standing pose scores higher against a crow than downward dog does against a deer. Yet the deer follows the player’s pose more closely. The crow gets most of its overlap from one tall, narrow shape. Compare that with the bear’s legs or the way the squirrel’s tail curves back like the player’s arms.</p>
+<p>The standing pose scored higher against a crow than downward dog did against a deer, as shown in the table above. Yet the deer visually follows the player’s pose more closely. Compare this with the bear’s legs, or how the squirrel’s tail curves back like the user’s arms.</p>
 <div class="row" style="--n:2">
 <figure><div class="shot" style="--ar:3.11/1"><img src="fig/4a-fold-bear.jpg" alt="Forward fold matched to a walking black bear"></div><figcaption>Forward fold, hands down: a black bear walking.</figcaption></figure>
 <figure><div class="shot" style="--ar:3.11/1"><img src="fig/4b-squirrel.jpg" alt="Leaning back with arms overhead matched to a fox squirrel"></div><figcaption>Leaning back, arms overhead: a fox squirrel with its tail curled.</figcaption></figure>
@@ -164,13 +181,18 @@ tr.pick td { background:#f7efe9; }
 </div>
 
 <h3>Walking through the library</h3>
-<p>Fifty distinct shapes also make a natural tour. Starting from a grey fox, we keep moving to the most similar animal not yet visited, and blend each pair of outlines by interpolating their signed distance fields while the photos cross-fade. Each photo marks a real animal. We generate the shapes between them.</p>
+<p>Fifty distinct shapes make for a natural tour. We start with a grey fox and keep moving to the most similar animal that has not yet been visited, blending each pair of outlines by interpolating their signed distance fields while the photos cross-fade. Each photo is a real animal; we generate the shapes between them.</p>
 <figure style="margin-bottom:7pt"><div class="shot" style="--ar:7.5/1"><img src="fig/4d-morph.jpg" alt="Grey fox morphing into a dog and then a domestic cat"></div><figcaption>Grey fox, then a dog, then a domestic cat. Real photos at the ends, interpolated shapes in between.</figcaption></figure>
 
 <h2>What's next</h2>
-<p>A small detail can make a pose recognizable even when it contributes very little to the overlap. We’d like to score how well smaller features line up, starting with the length and angle of limbs, ears and beaks. Try it yourself at [demo link].</p>
+<p>Smaller details can make certain poses visually very recognizable even when they contribute little to the overlap, such as the comb of a rooster or a small horn on a goat. We want to score how well these smaller features line up, starting with ears and beaks, and perhaps the length and angle of limbs. Please try our project for yourself at <a href="https://trail-cam-mirror.vercel.app">trail-cam-mirror.vercel.app</a>.</p>
 
 <p class="refs">Data and tools: ENA24-detection (Yousif, Kays, He 2019) and Snapshot Serengeti (Swanson et al. 2015) via LILA BC, CDLA-Permissive 1.0 · MegaDetector · SAM 2.1 (Meta) · MediaPipe (Google) · DINOv2 (Meta). Related work: Move Mirror (Google Creative Lab, 2018) · Shadow Art (Google) · HaSPeR (ICCV-W 2025) · ShadowDraw (SIGGRAPH 2011). AI coding assistants were used for implementation, analysis and drafting.</p>
 
+<script>
+if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  for (const video of document.querySelectorAll('video')) { video.autoplay = false; video.pause(); }
+}
+</script>
 </body>
 </html>
