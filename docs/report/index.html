@@ -89,8 +89,8 @@ tr.pick td { background:#f7efe9; }
 <figure><div class="shot" style="--ar:2.5/1"><img src="fig/1f-rules.jpg" alt="Kept outlines, then outlines rejected by the solidity and straight-side rules"></div><figcaption>We kept the top row. The secretary birds in the middle still failed our final solidity rule because their thin legs leave so much empty space. Straight edges ruled out the bottom row.</figcaption></figure>
 </div>
 
-<h3>Teaching it what "clean" looks like</h3>
-<p>Rules still let some bad masks through, like an animal missing a leg with a perfectly tidy outline. So we built a small labelling tool that shows each photo beside its cutout, and labelled over 500 outlines from both datasets as keep or reject. A logistic-regression classifier trained on those labels, using the rule measurements plus DINOv2 image features, became a seventh check. It was right 84% of the time in cross-validation, against 75% for simply keeping everything. Because the same labels had shaped our thresholds, we also checked 200 fresh outlines by hand: 89% were clean. Raising the classifier’s cutoff didn’t improve that result. Across both datasets, the original build retained 22,048 outlines.</p>
+<h3>Training a filter</h3>
+<p>After scraping for the initial dataset, we wanted to cut down even more so we trained a filter. We hand labelled over 500 outlines as “keep” or “reject”. A logistic-regression classifier was trained on these labels and ended up being our final check for the image. It was right 84% of the time in cross-validation, compared to 75% when keeping the initial scrape. After running the filter, we checked 200 fresh outlines and 89% were clean. With the filter as a final check, we ended with 22,048 outlines.</p>
 
 <div class="row" style="--n:2">
 <figure><div class="shot" style="--ar:3.3/1"><img src="fig/1h-confidence.jpg" alt="Outlines the classifier scores as clean versus ones it rejects"></div><figcaption>The classifier gave high scores to the clear outlines above. The darker, blurrier examples below passed the six rules but failed the classifier check.</figcaption></figure>
@@ -98,7 +98,7 @@ tr.pick td { background:#f7efe9; }
 </div>
 
 <h3>Choosing how to compare shapes</h3>
-<p>We tried three ways to compare outlines. Hu moments summarize a shape with seven numbers but lose its orientation. DINOv2 features recovered distorted copies of the same animal more often than IoU did (79% versus 48%). We chose IoU because a player can see exactly why a match won. We also compare each outline with its reflection so the player can face either way.</p>
+<p>Hu moments limit us to 7 descriptive features that do not give information about orientation. DINOv2 is good since it’s pretrained and extracts distinctive visual features from the silhouette. However, it’s very difficult to pinpoint why features match up, so iteration is very difficult when using DINOv2 encoding. We ended up choosing IoU since feedback is very clear and a person can see exactly how they should pose to match with the animal they want.</p>
 
 <h2><span>2</span>Seeing the player</h2>
 <p>Next, we move on to making silhouettes of you, live from a webcam. Our project progressed from sitting at a desk to standing across the room.</p>
@@ -127,17 +127,16 @@ tr.pick td { background:#f7efe9; }
 <p>Google’s Shadow Art turns hand shadows into animals, and a clean puppet usually gave us just the head of an animal or a specific defining feature. However, our original camera trap images captured whole animals from the side. After taking a yoga DeCal, we had the idea to capture our whole bodies for silhouettes. Now, we could just ask SAM for the person. Those poses ended up giving us great matches.</p>
 
 <h2><span>3</span>Testing a live mirror</h2>
-<p>Try holding the same pose twice and you’ll see why we recorded our tests. Even a slight shift can change which animal wins. We saved 15 seconds of hand puppets and 41 seconds of full-body poses, then replayed the same frames as we changed settings. We measured both the overlap of the displayed match and how often the photo changed during a hold.</p>
+<p>Consistency was a big issue when trying out the live version of this project. It was extremely hard to replicate obtaining the same animal even when doing the same pose. We tested different settings with footage of both hand puppets and full-body poses, measuring the overlap and how often the photos change while trying to hold the same pose.</p>
 
-<h3>The mirror kept changing its mind</h3>
-<p>For the hand test we rebuilt a sample of 899 outlines from both datasets. On 70 of the 99 held frames, the two best matches were within 0.02 IoU of each other. A slight movement could send a rabbit off the screen and bring it back a tenth of a second later.</p>
+<p>For a small testing dataset we rebuilt a 900 outline sample. We grabbed 5 short samples from each clip where we held a gesture. The issue is that for a lot of these frames, the best matches for a held pose are very close to each other in distance (a pair that would fail Lowe’s ratio test). This causes flickering between matching images while holding the same pose.</p>
 
-<p>Our class demo gave us the opposite result. With just four hand-picked animals, the picture stayed steady through every hold, but every gesture had to fit a bird, rabbit, dog or giraffe. Could we keep that steadiness and still give players a wider choice?</p>
+<p>For our class demo, we picked 4 good animals we thought differed from each other well. Picking between a bird, rabbit, dog, or giraffe allows each gesture to hold steady and not flicker between images. The problem we now face is keeping this consistency while expanding to a wider dataset.</p>
 <figure class="clip">
 <video class="web-only" src="media/hand-demo.mp4" poster="media/hand-demo-poster.jpg" width="1396" height="360" autoplay loop muted playsinline controls preload="metadata" aria-label="Class demo: hand shadow puppets matched live to a bird, a rabbit and a dog"></video>
 <img class="print-only" src="media/hand-demo-stills.jpg" alt="Three moments of the class demo: hand puppets matched to a bird, a rabbit and a dog">
 <figcaption>Our class demo with four hand-picked photos. Each view shows the webcam, the hand’s outline and the matched animal.</figcaption></figure>
-<p>We grouped the 899 outlines by similarity and chose a real animal near the center of each group (k-medoids). The 50 representatives covered 24 species. Then we added a damper that keeps the current photo until a challenger beats its score by more than 0.02. During holds, the picture changed 24 times with all 899 outlines, 13 times with 50 representatives and 7 times with the damper. Average overlap fell from 0.65 to 0.59.</p>
+<p>To solve this, we grouped the 900 outlines by similarity and chose a real animal near the center of each group (k-medoids). This resulted in 50 representative images over 24 species. We then added a damper such that as long as the current photo stays in the top three photos, a new match would need to overtake it by 0.02 IoU in order to replace it. Narrowing down the dataset and also adding this damper results in a live demo that flickers less and has a steadier result.</p>
 
 <div class="aside" style="align-items:center">
 <table>
@@ -150,8 +149,6 @@ tr.pick td { background:#f7efe9; }
 </tbody></table>
 <figure><div class="shot" style="--ar:2.2/1"><img src="fig/3a-flicker.jpg" alt="One held hand shape over five frames, with the answer from each library"></div><figcaption>Five frames, a tenth of a second apart. The 899-outline search briefly swaps a cottontail for a baboon. With 50 representatives and the damper, the same opossum stays on screen.</figcaption></figure>
 </div>
-
-<p>A steady answer can still look wrong. The opossum stays put, but the rabbit’s outline follows the fingers more closely. Would a whole-body pose give us a better match?</p>
 
 <h2 style="break-before:page"><span>4</span>What you get when you play</h2>
 <p>We created a separate library of 1,510 outlines for the full-body clip. The overlap averaged 63%. The best matches often came when the user was turned sideways and left space between their limbs, removing the blob-like effect. You can see this in the gap between Stephane’s arms and legs in the forward fold, which matches the space under the bear’s belly.</p>
