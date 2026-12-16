@@ -42,6 +42,12 @@ export function setMode(mode) {
   });
 }
 
+export function setDataset(dataset) {
+  document.querySelectorAll('[data-dataset]').forEach(button => {
+    button.setAttribute('aria-pressed', String(button.dataset.dataset === dataset));
+  });
+}
+
 export function resizeCanvases(width, height) {
   const ratio = width / height || 16 / 9;
   sourceCanvas.width = 640;

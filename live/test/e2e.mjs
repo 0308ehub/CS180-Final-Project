@@ -111,8 +111,28 @@ async function waitForRank() {
 await page.getByRole('button', { name: 'Try a sample clip' }).click();
 await waitForRank();
 await page.screenshot({ path: join(fileURLToPath(new URL('..', import.meta.url)), '.cache/running-1440.png'), fullPage: false });
+
+// A frozen pose can be compared across datasets without restarting.
+const snapshot = () => page.evaluate(() => ({
+  size: window.__demo.lastRank.length,
+  query: window.__demo.lastQuery.join(''),
+  winner: document.getElementById('winner').textContent,
+  first: window.__demo.lastRank[0].animal.species,
+}));
+await page.getByRole('button', { name: 'Freeze' }).click();
+await page.waitForTimeout(300);
+const onOriginal = await snapshot();
+await page.getByRole('button', { name: /^Clean/ }).click();
+await page.waitForFunction(() => window.__demo.lastRank.length === 5, null, { timeout: 20000 });
+const onClean = await snapshot();
+if (onOriginal.size !== 1550) throw new Error(`original set has ${onOriginal.size} animals`);
+if (onClean.query !== onOriginal.query) throw new Error('switching dataset changed the frozen pose');
+if (onClean.winner !== onClean.first) throw new Error('winner did not update with the dataset');
+await page.getByRole('button', { name: /^Original/ }).click();
+await page.waitForFunction(() => window.__demo.lastRank.length === 1550, null, { timeout: 20000 });
 await page.getByRole('button', { name: 'Hands' }).click();
 await waitForRank();
+if (await page.evaluate(() => window.__demo.lastRank.length) !== 1550) throw new Error('mode switch dropped the chosen dataset');
 const masksContext = {};
 vm.createContext(masksContext);
 const library = vm.runInContext(`${readFileSync(new URL('../../docs/lab/masks.js', import.meta.url), 'utf8')}; library`, masksContext);

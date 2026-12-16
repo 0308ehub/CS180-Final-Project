@@ -1,8 +1,8 @@
 """Build the two silhouette libraries used by the live demo.
 
-hands.json  the hand-picked puppet animals from the class presentation, plus a fox
-body.json   a species-balanced selection of the full camera-trap run, plus the original
-            50-animal library (space/) and the puppet animals
+clean.json     the hand-picked animals from the class presentation, plus a fox
+original.json  camera-trap outlines only: the 50-animal library (space/) plus a
+               species-balanced selection of the full run
 
 Needs two local pipeline runs that are not in git, so the output is committed:
     python build_custom_db.py <folder with bird, bunny3, dog, fox, giraffe .jpg> --run shadows
@@ -139,9 +139,9 @@ def main():
     args = parser.parse_args()
     shutil.rmtree(OUT / "photos", ignore_errors=True)
     (OUT / "photos").mkdir()
-    hands = puppets()
-    body = hands + original_fifty() + camera_traps(args.full_root, args.limit, args.threshold)
-    for name, animals in (("hands", hands), ("body", body)):
+    clean = puppets()
+    original = original_fifty() + camera_traps(args.full_root, args.limit, args.threshold)
+    for name, animals in (("clean", clean), ("original", original)):
         (OUT / f"{name}.json").write_text(json.dumps({"animals": animals}, ensure_ascii=False))
         print(name, len(animals))
 

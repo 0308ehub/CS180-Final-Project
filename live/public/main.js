@@ -4,6 +4,7 @@ import {
   clearResult,
   preloadAnimals,
   setButtons,
+  setDataset,
   setError,
   setHint,
   setMode,
@@ -14,6 +15,8 @@ import {
 const startButton = document.getElementById('start');
 const sampleButton = document.getElementById('sample');
 const freezeButton = document.getElementById('freeze');
+
+const DEFAULT_DATASET = { body: 'original', hands: 'clean' };
 
 const state = {
   mode: 'body',
@@ -27,11 +30,14 @@ const state = {
   sessionMode: 'body',
   damper: createDamper(),
   animals: [],
+  dataset: 'original',
+  datasetChosen: false,
   clearResult,
 };
 
 window.__demo = { lastQuery: null, lastRank: [], frames: 0 };
 document.documentElement.dataset.state = 'idle';
+setDataset(state.dataset);
 
 function errorMessage(error) {
   return {
@@ -64,15 +70,39 @@ const session = createSession({
 
 const libraries = {};
 
-// Hands match a few distinct puppet animals; whole bodies match the varied camera-trap set.
-async function loadAnimals(mode) {
-  if (!libraries[mode]) {
-    const response = await fetch(`library/${mode}.json`);
+async function loadAnimals(dataset) {
+  if (!libraries[dataset]) {
+    const response = await fetch(`library/${dataset}.json`);
     if (!response.ok) throw new Error(`Animal library failed: ${response.status}`);
-    libraries[mode] = (await response.json()).animals;
-    if (mode === 'hands') preloadAnimals(libraries[mode]);
+    libraries[dataset] = (await response.json()).animals;
+    if (dataset === 'clean') preloadAnimals(libraries[dataset]);
   }
-  return libraries[mode];
+  return libraries[dataset];
+}
+
+// Loads the chosen dataset into the session. Returns false if a newer choice or session won.
+async function applyDataset(token) {
+  const { dataset } = state;
+  const animals = await loadAnimals(dataset);
+  if (token !== state.token || dataset !== state.dataset) return false;
+  state.animals = animals;
+  state.damper = createDamper();
+  return true;
+}
+
+async function switchDataset(dataset) {
+  state.datasetChosen = true;
+  if (state.dataset === dataset) return;
+  state.dataset = dataset;
+  setDataset(dataset);
+  if (!state.running) return;
+  try {
+    const applied = await applyDataset(state.token);
+    // Re-match the pose on screen, so a frozen pose can be compared across datasets.
+    if (applied && window.__demo.lastQuery) session.match(window.__demo.lastQuery);
+  } catch (error) {
+    session.reportError(error);
+  }
 }
 
 async function start(kind) {
@@ -89,10 +119,10 @@ async function start(kind) {
   const opened = await session.open(kind, token, state.mode);
   if (!opened || token !== state.token) return;
   try {
-    const animals = await loadAnimals(state.mode);
-    if (token !== state.token) return;
-    state.animals = animals;
-    state.damper = createDamper();
+    // Repeat if the visitor picks another dataset while the first one downloads.
+    while (!(await applyDataset(token))) {
+      if (token !== state.token) return;
+    }
     state.loading = false;
     state.running = true;
     document.documentElement.dataset.state = 'running';
@@ -126,6 +156,11 @@ async function switchMode(mode) {
   if (state.mode === mode) return;
   state.mode = mode;
   setMode(mode);
+  // Puppets suit the clean set and bodies the original one, until the visitor chooses.
+  if (!state.datasetChosen) {
+    state.dataset = DEFAULT_DATASET[mode];
+    setDataset(state.dataset);
+  }
   if (state.source) {
     const source = state.source;
     stop();
@@ -142,6 +177,9 @@ freezeButton.addEventListener('click', () => {
   if (!state.running) return;
   state.frozen = !state.frozen;
   setButtons(state);
+});
+document.querySelectorAll('[data-dataset]').forEach(button => {
+  button.addEventListener('click', () => void switchDataset(button.dataset.dataset));
 });
 document.querySelectorAll('[data-mode]').forEach(button => {
   button.addEventListener('click', () => void switchMode(button.dataset.mode));

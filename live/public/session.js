@@ -56,6 +56,13 @@ export function createSession({ state, onError, onEnded }) {
   let lastFrame = 0;
   let inferenceBusy = false;
 
+  function match(normalized) {
+    const ranked = state.damper(rank(packBits(normalized), state.animals));
+    window.__demo.lastQuery = normalized;
+    window.__demo.lastRank = ranked;
+    showRank(normalized, ranked);
+  }
+
   function releaseTracks() {
     state.stream?.getTracks().forEach(track => track.stop());
     state.stream = null;
@@ -137,10 +144,7 @@ export function createSession({ state, onError, onEnded }) {
         return;
       }
       tintMask(source);
-      const ranked = state.damper(rank(packBits(normalized), state.animals));
-      window.__demo.lastQuery = normalized;
-      window.__demo.lastRank = ranked;
-      showRank(normalized, ranked);
+      match(normalized);
       setHint('Move to explore a different silhouette.');
     } catch (error) {
       if (token === state.token) onError(error);
@@ -151,6 +155,7 @@ export function createSession({ state, onError, onEnded }) {
   }
 
   return {
+    match,
     cancelLoop,
     releaseTracks,
     open,
