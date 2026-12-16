@@ -64,29 +64,32 @@ tr.pick td { background:#f7efe9; }
 
 <figure>
 <div class="shot" style="--ar:6.27/1"><img src="fig/hero.jpg" alt="Downward dog matched to a grazing white-tailed deer, and a seated pose matched to a sitting bobcat"></div>
-<figcaption>In downward dog, the player’s back follows the curve of a grazing deer’s back. Sitting upright, the player matches a bobcat at 85% overlap. The insets show the outlines side by side.</figcaption>
+<figcaption>Example instances of the live matching.</figcaption>
 </figure>
 
-<p class="lede" style="margin-top:7pt">Strike a pose in front of a webcam, and Trail Cam Mirror finds a real photograph of a wild animal in a matching shape. We turn you and every animal into a black-and-white silhouette, lay them on top of each other, and pick the animal whose silhouette overlaps yours the most. We score each pair by dividing the area the two shapes share by the area they cover together. This gives us their intersection over union (IoU), from 0 for no overlap to 1 for identical shapes.</p>
-<p>Google’s Move Mirror (2018) matched a player’s pose to photos of people by comparing body keypoints. Where would you put a person’s elbows on a deer? Comparing outlines lets us skip that question and search camera-trap photos for a similar shape.</p>
-<p>For that comparison to work, we needed a clear outline on each side of the mirror. We started with the animals.</p>
+<p class="lede" style="margin-top:7pt">The Trail Cam Mirror finds a real photograph of a wild animal to reflect the user’s pose. This is accomplished through cutting outlines of the user and searching a database of animal cutouts to find the closest match.</p>
+<p>Some similar previous inspirations include Google’s Move Mirror (2018) and online meme matchers. However, both of these previous methods rely on distinctly human features such as bone poses and facial features. These human-specific features do not transfer well when trying to find corresponding animals. Many animals have very different natural poses, and much of the data is not well formed for clean parsing. This led us to an outline-based approach that could capture more abstract poses and shapes.</p>
+<p>Much of the work behind this project was iterating through different approaches for what type of animal data to use, cleaning up the data, how to effectively capture user inputs, and creating a good user experience for matches sticking well.</p>
 
 <h2><span>1</span>Finding animals worth matching</h2>
-<p>Camera traps are motion-triggered cameras strapped to trees. They catch animals in whatever pose they happen to be in (mid-stride, grazing, turning to look), which is exactly the variety a shape mirror needs. We used two public datasets: ENA24, about 8,800 North American images of deer, foxes, raccoons, bobcats and birds with hand-drawn boxes around each animal, and Snapshot Serengeti, 7.1 million records from Tanzania, boxed automatically by MegaDetector. Neither dataset was made for this. They were collected to count species, and most of their frames are useless as shapes.</p>
+<p>Camera traps use motion-based triggers to take pictures of animals when they pass by. Due to the wild nature of animals, we could get a wide variety of silhouettes to match to. However, we needed a way of cutting down all of the data.</p>
+<p>One dataset we used was the Snapshot Serengeti, which contained 7.1 million records from Tanzania. Burst shots were often too close to each other to add much variety, so we kept one frame per burst in Snapshot Serengeti and capped each species at 2,500 frames. That left 35,951 candidates from 7.1 million records. We downloaded 30,000, and had to box them with MegaDetector.</p>
+<p>The other dataset was much nicer to work with, and was what many of the demos relied on. ENA24 contains around 8,800 images from North America and includes hand-drawn boxes around each animal, making the preprocessing much more consistent.</p>
 
-<h3>Picking frames before downloading anything</h3>
+<h3>Picking Animal Frames</h3>
 <div class="aside">
-<p style="margin:0">We first checked the boxes around each animal. We wanted one animal, at least a quarter of the frame tall, with room between its box and the edges. Burst shots were often too close to each other to add much variety, so we kept one frame per burst in Snapshot Serengeti and capped each species at 2,500 frames. That left 35,951 candidates from 7.1 million records. We downloaded 30,000.</p>
-<figure><div class="shot" style="--ar:2.29/1"><img src="fig/1b-boxes.jpg" alt="Usable camera-trap frames next to frames the filters remove"></div><figcaption>The top row shows usable frames. Below, the animal is too small, shares the frame, runs off the edge or disappears behind a straight edge. That last problem takes a closer look at the outline.</figcaption></figure>
+<p style="margin:0">First, we wanted animals to be at least a quarter of the image height, as well as be fully encompassed within the image and not go off-screen.</p>
+<figure><div class="shot" style="--ar:2.29/1"><img src="fig/1b-boxes.jpg" alt="Usable camera-trap frames next to frames the filters remove"></div><figcaption>The top row shows usable frames. On the bottom row the animal is too small, shares the frame, or is partially off screen.</figcaption></figure>
 </div>
 
 <h3>Cutting the animal out</h3>
-<p>To turn a photo into a silhouette, we gave Meta's Segment Anything model (SAM 2.1) each animal's box and asked for the object inside it. SAM can return a confident answer even when the animal is hard to see. In the bottom two rows of the SAM figure, the mask fills almost the entire box.</p>
-<p>We used six checks to screen the masks. A mask must be mostly one piece, fill 20–60% of its box, have a SAM score of at least 0.9, not be too sparse, have no flat cut across the legs, and have no straight cut along an edge. Getting the thresholds right took several rounds. Our first version rejected giraffes and gazelles, because thin legs and horns make a mask look empty, and those are exactly the details that make a silhouette recognizable. We loosened the limits. The straight-edge rule came after the first full run, when we noticed tree trunks cutting animals along perfectly straight lines.</p>
+<p>We gave Meta's Segment Anything model (SAM 2.1) each animal's box so it could cut out the outline. It was quite effective even when the animal is hard to see. However, we wanted some criteria to only keep good-quality masks.</p>
+<p>Some of the criteria included: A mask should be one piece, fill at least 20% of its box, not more than 60% of its box to avoid generic blobs, a prediction confidence by SAM greater than or equal to 0.9, and not be too sparse.</p>
+<p>Some of the segmenting thresholds took experimentation. For example, the first iteration did not include giraffes and gazelles because their thin legs and horns made the mask look partially empty. However, it was details like these that made the outline distinct, so we wanted to keep these details and did so by loosening certain limits like the fill and solidity thresholds.</p>
 
 <div class="row" style="--n:2">
-<figure><div class="shot" style="--ar:2.5/1"><img src="fig/1d-sam.jpg" alt="Box, SAM mask and silhouette for a kept gazelle and two rejected blobs"></div><figcaption>From box to silhouette. The gazelle is kept. For the elephant at night and the animal washed out by lens flare, SAM still returns a mask, but it is a blob, and the box-fill rule rejects it.</figcaption></figure>
-<figure><div class="shot" style="--ar:2.5/1"><img src="fig/1f-rules.jpg" alt="Kept outlines, then outlines rejected by the solidity and straight-side rules"></div><figcaption>We kept the top row. The secretary birds in the middle still failed our final solidity rule because their thin legs leave so much empty space. Straight edges ruled out the bottom row.</figcaption></figure>
+<figure><div class="shot" style="--ar:2.5/1"><img src="fig/1d-sam.jpg" alt="Box, SAM mask and silhouette for a kept gazelle and two rejected blobs"></div><figcaption>From box to silhouette. The gazelle met our rules, but the elephant and the third row were too generic of shapes so they were rejected.</figcaption></figure>
+<figure><div class="shot" style="--ar:2.5/1"><img src="fig/1f-rules.jpg" alt="Kept outlines, then outlines rejected by the solidity and straight-side rules"></div><figcaption>The top row was accepted. The birds in the middle row were deemed too skinny and empty, so they were rejected. Bottom row is cut off by the edge of the screen.</figcaption></figure>
 </div>
 
 <h3>Training a filter</h3>
@@ -98,7 +101,7 @@ tr.pick td { background:#f7efe9; }
 </div>
 
 <h3>Choosing how to compare shapes</h3>
-<p>Hu moments limit us to 7 descriptive features that do not give information about orientation. DINOv2 is good since it’s pretrained and extracts distinctive visual features from the silhouette. However, it’s very difficult to pinpoint why features match up, so iteration is very difficult when using DINOv2 encoding. We ended up choosing IoU since feedback is very clear and a person can see exactly how they should pose to match with the animal they want.</p>
+<p>Hu moments limit us to 7 descriptive features that do not give information about orientation. DINOv2 is good since it’s pretrained and extracts distinctive visual features from the silhouette. However, it’s very difficult to pinpoint why features match up, so iteration is very difficult when using DINOv2 encoding. We ended up choosing IoU since feedback is very clear and a person can see exactly how they should pose to match with the animal they want. Pairs are scored by dividing the area the two outlines share by the area they cover together. This intersection over union (IoU) goes from 0 for no overlap to 1 for identical shapes.</p>
 
 <h2><span>2</span>Seeing the player</h2>
 <p>Next, we move on to making silhouettes of you, live from a webcam. Our project progressed from sitting at a desk to standing across the room.</p>
@@ -124,7 +127,7 @@ tr.pick td { background:#f7efe9; }
 <figure class="hand-grid" style="margin-bottom:7pt"><div class="shot" style="--ar:2.85/1"><img src="fig/2g-grid.jpg" alt="Four moments of the hand clip under six segmentation methods"></div><figcaption>Each row shows one frame processed six ways. From left to right we tried a selfie mask, a person box, a guide box, a guide with edge checks, landmark clicks and clicks with the guide. Orange marks the selected pixels. The last two columns follow the fingers.</figcaption></figure>
 
 <h3>Settling on full-body poses</h3>
-<p>Google’s Shadow Art turns hand shadows into animals, and a clean puppet usually gave us just the head of an animal or a specific defining feature. However, our original camera trap images captured whole animals from the side. After taking a yoga DeCal, we had the idea to capture our whole bodies for silhouettes. Now, we could just ask SAM for the person. Those poses ended up giving us great matches.</p>
+<p>Google’s Shadow Art turns hand shadows into animals, and a clean puppet usually gave us just the head of an animal or a specific defining feature. However, our original camera trap images captured whole animals from the side. After taking a yoga class, we had the idea to capture our whole bodies for silhouettes. Now, we could just ask SAM for the person. Those poses ended up giving us great matches.</p>
 
 <h2><span>3</span>Testing a live mirror</h2>
 <p>Consistency was a big issue when trying out the live version of this project. It was extremely hard to replicate obtaining the same animal even when doing the same pose. We tested different settings with footage of both hand puppets and full-body poses, measuring the overlap and how often the photos change while trying to hold the same pose.</p>
@@ -136,9 +139,9 @@ tr.pick td { background:#f7efe9; }
 <video class="web-only" src="media/hand-demo.mp4" poster="media/hand-demo-poster.jpg" width="1396" height="360" autoplay loop muted playsinline controls preload="metadata" aria-label="Class demo: hand shadow puppets matched live to a bird, a rabbit and a dog"></video>
 <img class="print-only" src="media/hand-demo-stills.jpg" alt="Three moments of the class demo: hand puppets matched to a bird, a rabbit and a dog">
 <figcaption>Our class demo with four hand-picked photos. Each view shows the webcam, the hand’s outline and the matched animal.</figcaption></figure>
-<p>To solve this, we grouped the 900 outlines by similarity and chose a real animal near the center of each group (k-medoids). This resulted in 50 representative images over 24 species. We then added a damper such that as long as the current photo stays in the top three photos, a new match would need to overtake it by 0.02 IoU in order to replace it. Narrowing down the dataset and also adding this damper results in a live demo that flickers less and has a steadier result.</p>
+<p>To solve this, we grouped the 900 outlines by similarity and chose a real animal near the center of each group (k-medoids). This resulted in 50 representative images over 24 species. We then added a damper such that as long as the current photo stays in the top three photos, a new match would need to overtake it by 0.02 IoU in order to replace it. Narrowing down the dataset and also adding this damper results in a live demo that flickers less and has a steadier result. The <a href="https://trail-cam-mirror.vercel.app">live demo</a> uses this same damper.</p>
 
-<div class="aside" style="align-items:center">
+<div style="max-width:60%;margin:4pt 0 7pt">
 <table>
 <thead><tr><th>Hand clip, held frames</th><th class="n">Animals</th><th class="n">Switches</th><th class="n">Avg IoU</th></tr></thead>
 <tbody>
@@ -147,11 +150,10 @@ tr.pick td { background:#f7efe9; }
 <tr><td>50 representatives</td><td class="n">50</td><td class="n">13</td><td class="n">.594</td></tr>
 <tr class="pick"><td>50 representatives + damper</td><td class="n">50</td><td class="n">7</td><td class="n">.592</td></tr>
 </tbody></table>
-<figure><div class="shot" style="--ar:2.2/1"><img src="fig/3a-flicker.jpg" alt="One held hand shape over five frames, with the answer from each library"></div><figcaption>Five frames, a tenth of a second apart. The 899-outline search briefly swaps a cottontail for a baboon. With 50 representatives and the damper, the same opossum stays on screen.</figcaption></figure>
 </div>
 
 <h2 style="break-before:page"><span>4</span>What you get when you play</h2>
-<p>We created a separate library of 1,510 outlines for the full-body clip. The overlap averaged 63%. The best matches often came when the user was turned sideways and left space between their limbs, removing the blob-like effect. You can see this in the gap between Stephane’s arms and legs in the forward fold, which matches the space under the bear’s belly.</p>
+<p>We created a separate library of 1,510 outlines for the full-body clip. The overlap averaged 63%. The best matches often came when the user was turned sideways and left space between their limbs, removing the blob-like effect.</p>
 <figure class="clip web-only">
 <video src="media/yoga-demo.mp4" poster="media/yoga-demo-poster.jpg" width="1120" height="360" autoplay loop muted playsinline controls preload="metadata" aria-label="Full-body yoga poses matched to camera-trap animals from the 1,510-outline library"></video>
 <figcaption>The full-body clip matched against all 1,510 outlines. The insets compare the player’s outline with the animal’s.</figcaption></figure>
