@@ -22,12 +22,12 @@
         <div class="controls">
         <div class="actions">
           <button id="start" class="primary">Start camera</button>
-          <button id="sample">Try a sample clip</button>
+          <button id="sample">View a sample clip</button>
           <span class="privacy">Takes around 10 seconds to start up. Frames are processed on your device and are never uploaded.</span>
         </div>
         <div class="dataset" role="group" aria-labelledby="dataset-label">
           <span id="dataset-label">Match against</span>
-          <button data-dataset="clean" aria-pressed="false">Clean · 5</button>
+          <button data-dataset="clean" aria-pressed="false">Clean · 50</button>
           <button data-dataset="original" aria-pressed="true">Original · 1,550</button>
         </div>
         <div class="mode">
@@ -48,7 +48,7 @@
               <video id="video" playsinline muted></video>
               <canvas id="mask"></canvas>
             </div>
-            <p id="hint" class="message">Start the camera or try a sample clip. It takes around 10 seconds to load.</p>
+            <p id="hint" class="message">Start the camera or view a sample clip. It takes around 10 seconds to load.</p>
           </article>
           <article class="overlap panel">
             <p class="tag">02 / Overlap <output id="score">—</output></p>
@@ -64,25 +64,9 @@
         </div>
         <div class="runners" id="runners" aria-label="Runner-up matches"></div>
       </section>
-      <section class="tips">
-        <h2>Clean or original?</h2>
-        <p><strong>Clean</strong> is five hand-picked animals with very different shapes, so matches are steady and easy to recognise. <strong>Original</strong> is 1,550 real camera-trap photos. The outlines often fit more closely, but many look alike, so the match jumps around. Freeze a pose and switch between them to compare.</p>
-      </section>
-      <section class="tips">
-        <h2>How to get a good match</h2>
-        <h3>Hands, with the clean set</h3>
-        <ul>
-          <li><strong>Bird:</strong> cross your wrists and spread both hands like wings.</li>
-          <li><strong>Rabbit:</strong> hold up two fingers.</li>
-          <li><strong>Dog:</strong> point your hand sideways and drop your lower fingers like a jaw.</li>
-          <li><strong>Fox:</strong> point your hand sideways, mouth closed, two fingers up as ears.</li>
-        </ul>
-        <h3>Whole body</h3>
-        <p>Use a plain wall and turn side-on. Low poses with gaps between your limbs work best, such as downward dog.</p>
-      </section>
     </main>
     <footer>
-      <p>UC Berkeley CS180, Fall 2026 · Wildlife silhouettes from <a href="https://lila.science/datasets/ena24detection">ENA24-detection</a> and <a href="https://lila.science/datasets/snapshot-serengeti">Snapshot Serengeti</a>, distributed under <a href="https://cdla.io/permissive-1-0/">CDLA-Permissive</a>. Segmentation by <a href="https://ai.google.dev/edge/mediapipe/solutions/vision/image_segmenter">MediaPipe</a>. Hand clip by Stephane Finot. Fox photo by <a href="https://commons.wikimedia.org/wiki/File:Iberian_red_fox_side_view.jpg">Qwexcxewq</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, resized. <a href="https://github.com/0308ehub/CS180-Final-Project">Project credits</a>.</p>
+      <p>UC Berkeley CS180, Fall 2026 · Wildlife silhouettes from <a href="https://lila.science/datasets/ena24detection">ENA24-detection</a> and <a href="https://lila.science/datasets/snapshot-serengeti">Snapshot Serengeti</a>, distributed under <a href="https://cdla.io/permissive-1-0/">CDLA-Permissive</a>. Segmentation by <a href="https://ai.google.dev/edge/mediapipe/solutions/vision/image_segmenter">MediaPipe</a>. Hand clip by Stephane Finot. <a href="https://github.com/0308ehub/CS180-Final-Project">Project credits</a>.</p>
     </footer>
     <script type="module" src="main.js"></script>
   </body>

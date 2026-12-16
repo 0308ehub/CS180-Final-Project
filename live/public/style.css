@@ -23,7 +23,8 @@ h1 em { color: var(--accent); font-style: normal; }
 .actions, .mode { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; }
 .mode { margin-top: 12px; }
 .dataset { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 4px; margin-top: 12px; }
-#dataset-label { font: 600 12px/1.45 ui-monospace, Menlo, monospace; margin-right: 6px; }
+#dataset-label { flex-basis: 100%; font: 600 12px/1.45 ui-monospace, Menlo, monospace; }
+@media (max-width: 420px) { .dataset button { padding-inline: 9px; } }
 .privacy { width: 100%; order: 3; font-weight: 400; color: #52635b; }
 button { background: transparent; color: inherit; border: 1px solid var(--ink); border-radius: 2px; padding: 9px 13px; cursor: pointer; }
 button:hover, button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
@@ -52,12 +53,6 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--orange); outlin
 .runner img { width: 38px; height: 38px; object-fit: cover; grid-row: span 2; }
 .runner strong { display: block; font: 17px Georgia, serif; }
 .runner small { font: 11px ui-monospace, monospace; }
-.tips { border-top: 1px solid var(--ink); max-width: 690px; margin: 58px auto 40px; padding-top: 18px; }
-.tips h2 { font-size: 40px; margin: 0 0 10px; }
-.tips h3 { margin: 18px 0 4px; font: 600 13px/1.45 ui-monospace, Menlo, monospace; letter-spacing: .08em; text-transform: uppercase; }
-.tips p, .tips ul { margin: 0; font-size: 17px; }
-.tips ul { padding-left: 1.1em; }
-.tips li { margin: 4px 0; }
 footer { border-top: 1px solid var(--ink); padding: 22px 0 34px; color: #52635b; }
 footer a { color: inherit; text-underline-offset: 3px; }
 
@@ -78,8 +73,6 @@ footer a { color: inherit; text-underline-offset: 3px; }
   .panel { padding: 10px; }
   .animal-box, .overlap-box { aspect-ratio: 1; }
   .panel h2 { font-size: 25px; }
-  .tips { margin-top: 38px; }
-  .tips h2 { font-size: 34px; }
 }
 
 @media (max-width: 320px) {

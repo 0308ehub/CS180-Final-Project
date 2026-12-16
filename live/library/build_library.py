@@ -1,11 +1,10 @@
 """Build the two silhouette libraries used by the live demo.
 
-clean.json     the hand-picked animals from the class presentation, plus a fox
+clean.json     the 50-animal library (space/) measured in the report
 original.json  camera-trap outlines only: the 50-animal library (space/) plus a
                species-balanced selection of the full run
 
-Needs two local pipeline runs that are not in git, so the output is committed:
-    python build_custom_db.py <folder with bird, bunny3, dog, fox, giraffe .jpg> --run shadows
+Needs a local full pipeline run that is not in git, so the output is committed:
     python live/library/build_library.py <repo holding data/runs/full>
 """
 import argparse
@@ -22,19 +21,15 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / "src"), str(ROOT / "eval")]
 from names import species_name  # noqa: E402
-from tcm.descriptors import normalize_mask  # noqa: E402
 
 OUT = Path(__file__).resolve().parent
 PHOTO_SIDE = 320
 DUPLICATE = 0.93  # overlap at which an outline repeats one of the original fifty
 MIN_CLEAN = 0.6
 SOURCES = {"ena24": "ENA24", "serengeti": "Snapshot Serengeti"}
-PUPPETS = {"bird": "Bird", "bunny3": "Rabbit", "dog": "Dog", "fox": "Fox", "giraffe": "Giraffe"}
-# (left edge, slope): keep the head and drop the neck, which a hand puppet does not have.
 LABELS = {"batearedfox": "Bat-eared fox", "hyenastriped": "Striped hyena", "koribustard": "Kori bustard",
           "monkeyvervet": "Vervet monkey", "otherbird": "Bird", "reptiles": "Reptile", "lioncub": "Lion cub",
           "honeybadger": "Honey badger", "dikdik": "Dik-dik"}
-HEAD_CROPS = {"dog": (0.1, 1.0), "fox": (0.35, 0.5)}
 
 
 def label(species):
@@ -46,37 +41,16 @@ def pack(mask):
 
 
 def load(root, dataset):
-    folder = root / "data/runs" / ("shadows" if dataset == "shadows" else "full")
-    folder = folder / ("ena24" if dataset == "shadows" else dataset) / "outlines"
+    folder = root / "data/runs/full" / dataset / "outlines"
     meta = pd.read_parquet(folder / "meta.parquet").assign(library=dataset, root=str(root))
     return meta, np.load(folder / "masks.npy").astype(np.uint8)
 
 
-def save_photo(row, name, crop):
+def save_photo(row, name):
     image = Image.open(Path(row.root) / row.image_path).convert("RGB")
-    if crop:
-        image = image.crop(tuple(int(v) for v in row.mask_crop_xyxy))
+    image = image.crop(tuple(int(v) for v in row.mask_crop_xyxy))
     image.thumbnail((PHOTO_SIDE, PHOTO_SIDE))
     image.save(OUT / "photos" / name, quality=68, optimize=True)
-
-
-def head_only(name, mask):
-    if name not in HEAD_CROPS:
-        return mask
-    left, slope = HEAD_CROPS[name]
-    ys, xs = np.mgrid[:128, :128] / 128
-    return normalize_mask(mask * ((xs >= left) & (xs - left >= slope * (ys - 0.5))), 128, 2)
-
-
-def puppets():
-    meta, masks = load(ROOT, "shadows")
-    entries = []
-    for row, mask in zip(meta.itertuples(), masks):
-        photo = f"puppet-{PUPPETS[row.species].lower()}.jpg"
-        save_photo(row, photo, crop=False)
-        entries.append({"id": photo[:-4], "species": PUPPETS[row.species], "source": "Hand-picked photo",
-                        "photo": photo, "bits": pack(head_only(row.species, mask))})
-    return entries
 
 
 def varied(masks, order, limit, threshold, originals):
@@ -112,7 +86,7 @@ def camera_traps(full_root, limit, threshold):
     entries = []
     for number, index in enumerate(varied(masks, order, limit, threshold, originals)):
         row, photo = meta.iloc[index], f"{number:04}.jpg"
-        save_photo(row, photo, crop=True)
+        save_photo(row, photo)
         entries.append({"id": row.frame_id, "species": label(row.species), "source": SOURCES[row.library],
                         "photo": photo, "bits": pack(masks[index])})
     return entries
@@ -139,8 +113,8 @@ def main():
     args = parser.parse_args()
     shutil.rmtree(OUT / "photos", ignore_errors=True)
     (OUT / "photos").mkdir()
-    clean = puppets()
-    original = original_fifty() + camera_traps(args.full_root, args.limit, args.threshold)
+    clean = original_fifty()
+    original = clean + camera_traps(args.full_root, args.limit, args.threshold)
     for name, animals in (("clean", clean), ("original", original)):
         (OUT / f"{name}.json").write_text(json.dumps({"animals": animals}, ensure_ascii=False))
         print(name, len(animals))

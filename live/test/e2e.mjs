@@ -108,7 +108,7 @@ async function waitForRank() {
   await page.waitForFunction(() => window.__demo.lastRank.length > 0, null, { timeout: 120000 });
 }
 
-await page.getByRole('button', { name: 'Try a sample clip' }).click();
+await page.getByRole('button', { name: 'View a sample clip' }).click();
 await waitForRank();
 await page.screenshot({ path: join(fileURLToPath(new URL('..', import.meta.url)), '.cache/running-1440.png'), fullPage: false });
 
@@ -123,7 +123,7 @@ await page.getByRole('button', { name: 'Freeze' }).click();
 await page.waitForTimeout(300);
 const onOriginal = await snapshot();
 await page.getByRole('button', { name: /^Clean/ }).click();
-await page.waitForFunction(() => window.__demo.lastRank.length === 5, null, { timeout: 20000 });
+await page.waitForFunction(() => window.__demo.lastRank.length === 50, null, { timeout: 20000 });
 const onClean = await snapshot();
 if (onOriginal.size !== 1550) throw new Error(`original set has ${onOriginal.size} animals`);
 if (onClean.query !== onOriginal.query) throw new Error('switching dataset changed the frozen pose');
@@ -176,15 +176,15 @@ const afterStop = await page.evaluate(() => window.__demo.frames);
 if (afterStop !== beforeStop) throw new Error('inference continued after stop');
 
 for (let index = 0; index < 3; index += 1) {
-  await page.getByRole('button', { name: 'Try a sample clip' }).click();
+  await page.getByRole('button', { name: 'View a sample clip' }).click();
   await waitForRank();
   await page.getByRole('button', { name: 'Stop' }).click();
   await page.getByRole('button', { name: 'Hands' }).click();
-  await page.getByRole('button', { name: 'Try a sample clip' }).click();
+  await page.getByRole('button', { name: 'View a sample clip' }).click();
   await waitForRank();
   await page.getByRole('button', { name: 'Stop' }).click();
 }
-await page.getByRole('button', { name: 'Try a sample clip' }).click();
+await page.getByRole('button', { name: 'View a sample clip' }).click();
 await waitForRank();
 const frameStart = await page.evaluate(() => window.__demo.frames);
 await new Promise(resolve => setTimeout(resolve, 1000));
@@ -217,7 +217,7 @@ await page.waitForFunction(() => window.__lateTrack?.readyState === 'ended', nul
 // Choosing the sample while the camera runs switches source and releases the camera.
 await page.getByRole('button', { name: 'Start camera' }).click();
 await waitForRank();
-await page.getByRole('button', { name: 'Try a sample clip' }).click();
+await page.getByRole('button', { name: 'View a sample clip' }).click();
 await page.waitForFunction(() => window.__cameraTrack.readyState === 'ended');
 await waitForRank();
 await page.getByRole('button', { name: 'Stop' }).click();
@@ -229,7 +229,7 @@ for (const width of [320, 375, 768, 1440]) {
 }
 await page.setViewportSize({ width: 375, height: 812 });
 await page.evaluate(() => { window.__denyCamera = false; });
-await page.getByRole('button', { name: 'Try a sample clip' }).click();
+await page.getByRole('button', { name: 'View a sample clip' }).click();
 await waitForRank();
 await page.screenshot({ path: join(fileURLToPath(new URL('..', import.meta.url)), '.cache/running-375.png'), fullPage: false });
 

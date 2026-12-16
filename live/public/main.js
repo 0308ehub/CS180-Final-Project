@@ -147,7 +147,7 @@ function stop(message = 'Ready when you are.') {
   video.load();
   clearResult();
   setButtons(state);
-  setHint('Start the camera or try a sample clip. It takes around 10 seconds to load.');
+  setHint('Start the camera or view a sample clip. It takes around 10 seconds to load.');
   setStatus(message);
   document.documentElement.dataset.state = 'idle';
 }
@@ -156,7 +156,7 @@ async function switchMode(mode) {
   if (state.mode === mode) return;
   state.mode = mode;
   setMode(mode);
-  // Puppets suit the clean set and bodies the original one, until the visitor chooses.
+  // Hands start on the clean set and bodies on the original one, until the visitor chooses.
   if (!state.datasetChosen) {
     state.dataset = DEFAULT_DATASET[mode];
     setDataset(state.dataset);
